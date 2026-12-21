@@ -1,0 +1,55 @@
+# Current
+
+A browser story game that teaches Python to ninth graders at Digital Pioneers Academy. Scholars restore the neighborhood tech center after a storm, one chapter per unit of the DPA High School CS Scope and Sequence. Python runs in the browser through Pyodide, so there's nothing to install, no server, and no accounts.
+
+Version 1 is Chapter 1, "Open the Doors" (variables, input, print, and converting between text and numbers), plus the engine that runs chapters. The scholar playtest is in January 2027. See `docs/STATUS.md` for progress.
+
+## Setup
+
+Needs Node, [uv](https://docs.astral.sh/uv/), and Google Chrome (Playwright runs the installed Chrome).
+
+```sh
+npm install   # also copies Pyodide 0.26.4 into game/pyodide/
+npm run dev   # serves game/ with Vite
+```
+
+uv installs Python 3.12 and the test tools on the first `uv run`.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Serves `game/` with Vite. It doesn't send the real headers, and its warnings about Pyodide's dynamic imports are harmless. |
+| `npm run build` | Copies the game and Pyodide to `dist/` and prints a size report. |
+| `npm run serve` | Serves `dist/` at http://127.0.0.1:4173 with the headers from `vercel.json`, including the CSP. |
+| `npm test` | Runs pytest, Vitest, and Playwright, keeps going if one fails, and prints a pass or FAIL line for each. |
+| `npm run test:py` / `test:js` / `test:e2e` | Runs one runner. |
+
+Playwright builds `dist/` and starts its own server. Set `BASE_URL` to run the same tests against a deployed preview.
+
+## Layout
+
+```
+game/          the game: index.html, js/, css/, worker/ (Pyodide), checker/checker.py
+  chapters/    one JSON file per chapter: lessons, checkpoints, answer sets, hints
+  text/        Keeper lines and UI labels
+tests/         pytest (checker, chapter content) and Vitest (game logic)
+e2e/           Playwright tests in Chrome
+scripts/       build, serve, test, and copy-pyodide
+docs/          intent, spec, plan, tech stack, status, review policy
+```
+
+A new chapter is data, not code: a JSON file in `game/chapters/` and a line in `game/chapters/index.json`.
+
+## Hosting
+
+The build is static files, meant for Vercel with the headers in `vercel.json`, and Render as the backup if a school filter blocks Vercel. Every request, Pyodide included, stays on the game's own site.
+
+## Docs
+
+- `docs/intent.md`: the problem, constraints, and success criteria (INT-01 to INT-09). Start here.
+- `docs/spec.md` and `docs/plan.md`: requirements, design, and build phases.
+- `docs/TECH_STACK.md`: the stack and commands in detail.
+- `docs/STATUS.md`: what's done.
+- `AGENTS.md`: working rules for coding agents.
+- The `brand` skill in `.claude/skills/brand/`: colors, fonts, and tone.
