@@ -6,7 +6,13 @@ Ninth graders at Digital Pioneers Academy start with very different experience. 
 
 ## Proposed outcome
 
-Current is a browser-based story game that teaches Python through the Python course. Scholars restore the neighborhood tech center after a storm knocks out the power on their block. Each chapter is a district of the story, and each one teaches a unit from the DPA High School CS Scope and Sequence in order. Chapter 1 is built as a prototype. Chapters 2 and beyond follow after Chapter 1 is tested with scholars.
+Current is a browser-based story game that teaches Python through the Python course. Scholars restore the neighborhood tech center after a storm knocks out the power on their block. Each chapter is a district of the story, and each one teaches a unit from the DPA High School CS Scope and Sequence in order.
+
+### Version 1
+
+Version 1 is Chapter 1 plus the engine that runs chapters. Chapter content lives in data files, so later chapters can be added without changing the game logic. Version 1 is done when Chapter 1 meets every success criterion below on a school Chromebook. Chapters 2 and beyond follow after Chapter 1 is tested with scholars.
+
+Chapter 1 fits in one class period: about 3 short lessons and 3 checkpoints, 40 to 50 minutes.
 
 ### Chapters
 
@@ -23,50 +29,98 @@ Current is a browser-based story game that teaches Python through the Python cou
 
 Each chapter opens with short lessons. A lesson explains one idea in plain language and gives an example the scholar can run, change, and run again. The output or error appears right under the example. Scholars learn the tools first, then use them at the checkpoint.
 
-### Checkpoints, hints, and points
+The first time through a chapter, scholars step through each lesson before the checkpoint unlocks. When they replay a chapter, they can skip the lessons.
 
-A checkpoint runs the scholar's code with scripted inputs and checks the printed lines. Keeper, the crew's voice in the game, translates common Python errors into a plain next step. Hints unlock after a failed run, and each one appears only when the scholar asks for it. The worked solution unlocks after three failed runs and is marked "reviewed," not "earned." Pioneer Points go to the first try, a smaller amount after more attempts, and a small bonus for fixing an error without hints.
+### Checkpoints
+
+A checkpoint has two buttons:
+
+- **Try** runs the scholar's code with sample inputs. It's free practice and never counts as an attempt.
+- **Check** runs the code with scripted inputs, using at least two sets of answers so that hard-coded output can't pass. It compares the printed lines to the expected lines in order. Extra spaces at the end of a line and blank lines are ignored. Capitals and punctuation still count. Each Check that doesn't pass is a failed Check.
+
+### Keeper and errors
+
+Keeper, the crew's voice in the game, translates common Python errors into a plain next step. The common Chapter 1 errors are:
+
+- SyntaxError and IndentationError, such as a missing quote or parenthesis, or a stray space at the start of a line.
+- NameError, such as a typo in a variable name, or text missing its quotes.
+- TypeError from mixing text and numbers, such as `"Age: " + 5`.
+- ValueError from `int()` on text, such as `int("ten")`.
+- EOFError, when the code calls `input()` more times than the checkpoint has answers.
+- Code that runs longer than 5 seconds.
+
+For any other error, Keeper shows the raw error with the **Debug First** prompt, a short checklist:
+
+1. Read the last line of the error.
+2. Go to the line number it names.
+3. Check what changed since the code last worked.
+
+### Hints and points
+
+Hints unlock after a failed Check, and each one appears only when the scholar asks for it. The worked solution unlocks after three failed Checks and is marked "reviewed," not "earned."
+
+Pioneer Points are awarded once per checkpoint:
+
+| Result | Pioneer Points |
+| --- | --- |
+| Pass on the first Check | 10 |
+| Pass on a later Check | 5 |
+| Bonus: pass after a Check that ended in a Python error, with no hints opened | +2 |
+| Worked solution viewed before passing | 0 |
 
 ### Crew journal
 
-Each chapter ends with two reflection prompts about what the scholar tried first and what they already know. Scholars can copy their entries, and nothing is sent anywhere by the game.
+Each chapter ends with two reflection prompts about what the scholar tried first and what they already know. Journal entries are part of the progress summary below. The game sends nothing anywhere.
+
+### Saving and sharing progress
+
+Scholars share Chromebooks and may not get the same one next class, so progress can't depend on one device. The game saves to the browser as the scholar plays. A **Copy my progress** button gives the scholar a text summary: checkpoints passed, points, journal entries, and a save code. The scholar pastes the summary wherever the teacher collects work, such as Google Classroom. Pasting the save code into the game on any Chromebook picks up where they left off. A **Start fresh** button clears the device for the next scholar.
 
 ## Affected users and systems
 
-- Scholars, who play on school Chromebooks during class and sometimes at home without reliable internet.
-- Jeff, who reviews chapters before classroom use, checks progress, and decides what goes to scholars.
+- Scholars, who play on shared school Chromebooks during class. A scholar may use a different Chromebook from one class to the next.
+- Jeff, who reviews chapters before classroom use, reads the progress summaries scholars paste in, and decides what goes to scholars.
 - The browser, which runs the page and the Python runtime.
-- Pyodide, the Python runtime, loaded from the jsDelivr CDN.
-- The school-approved site where the game is hosted. Not chosen yet.
+- Pyodide, the Python runtime, served from the game's own site.
+- Vercel or Render, which the school has approved, hosting the game as static files. Which one is not chosen yet.
+- The place scholars paste progress summaries, such as Google Classroom.
 - The DPA High School CS Scope and Sequence SY26-27, which sets the unit order for each chapter.
 
 ## Constraints
 
 - Runs in a browser on a school Chromebook with no install, no plugins, and no admin rights.
-- Python runs through Pyodide. Version 1 has no server code.
-- Hosting happens only on CodeHS or a site the school has approved.
+- Python runs through Pyodide, served from the game's own site and not from a CDN. Version 1 has no server code.
+- Hosting is on Vercel or Render. The school has approved both.
+- Progress can't depend on staying on one device, since scholars share Chromebooks.
 - Chapter 1 uses only Unit 3 concepts: variables, input, print, str, int, and arithmetic.
 - Checkpoints use scripted inputs. Scholars never type into a live prompt during a checkpoint.
-- The game collects no personal data. Journal text leaves the page only when a scholar copies it.
+- The game collects no personal data. Journal text and save codes leave the page only when a scholar copies them.
 - Story text stays free of violence, crime, police, and real people or businesses.
 - Scholar-facing text is written at about a 6th grade reading level, with short sentences.
-- Not in version 1: accounts, leaderboards or comparisons between scholars, an AI chatbot, graphics beyond text and simple layout, and automatic grades that replace the teacher's judgment.
+- Chapter 1 is ready for a scholar playtest in January 2027.
+- Not in version 1: accounts, leaderboards or comparisons between scholars, an AI chatbot, graphics beyond text and simple layout, automatic grades that replace the teacher's judgment, a direct link to the school's gradebook, offline play or designing for play at home, tested screen reader support, and text in languages other than English.
 
 ## Success criteria
 
-1. A scholar opens the approved link on a school Chromebook and reaches the first checkpoint within 20 seconds, with no install and no sign-in.
+Other docs cite these as INT-01 through INT-09, by number.
+
+1. A scholar opens the link on a school Chromebook on the school network, with nothing cached, and the first lesson example is ready to run within 20 seconds, with no install and no sign-in.
 2. Student code that loops forever stops within 5 seconds, the page stays responsive, and Keeper explains that the code ran too long and suggests checking for a loop that never ends.
-3. A checkpoint passes any correct program that prints the expected lines, in any order, and fails a program that hard-codes its output without reading input.
-4. Every common error from Chapter 1 shows its matching Keeper line, unknown errors show the Debug First prompt with the raw error, and no Keeper line uses shaming language or the words "wrong" or "failed."
-5. Hints appear only after failed runs and only when clicked, and points are awarded exactly as the design specifies, once per checkpoint, no matter how many times the scholar runs it.
-6. A scholar's code, points, and journal entries survive a page refresh on the same device, and the game still runs with a note if browser storage is blocked.
-7. A full playthrough of Chapter 1 sends no personal data anywhere, and the only network requests are for the Python runtime and the page's own files.
-8. Before a chapter reaches scholars, a small group of scholars has played it, their feedback is recorded with the date and grade levels, and the changes are made. Before the game is called done, someone has played Chapter 1 end to end in a real browser on a school Chromebook, with no errors in the console.
+3. A checkpoint passes any correct program that prints the expected lines in order, ignoring spaces at the end of a line and blank lines, and fails a program that hard-codes its output without reading input.
+4. Every common Chapter 1 error listed under "Keeper and errors" shows its matching Keeper line, unknown errors show the Debug First prompt with the raw error, and no Keeper line uses shaming language or the words "wrong" or "failed."
+5. Hints appear only after a failed Check and only when clicked, the worked solution unlocks only after three failed Checks, and Try never counts as an attempt. Points match the points table and are awarded once per checkpoint, no matter how many times the scholar runs it.
+6. A scholar's code, points, lesson progress, and journal entries survive a page refresh. A save code copied on one Chromebook restores them on another, and Start fresh clears them from the device. The game still runs, with a note, if browser storage is blocked.
+7. A full playthrough of Chapter 1 sends no personal data anywhere, and every network request goes to the game's own site.
+8. Before a chapter reaches scholars, 3 to 5 scholars have played it in class, their feedback is recorded with the date and grade levels but no names, and the changes are made. Before version 1 is called done, someone has played Chapter 1 end to end in a real browser on a school Chromebook, with no errors in the console.
+9. Every action in Chapter 1 works with a keyboard alone, including moving out of the code editor. Text and controls meet WCAG AA contrast in light and dark mode, and the page stays usable at 200% zoom.
+
+## Decisions
+
+- **Playtest consent:** playtests are a normal class activity under the school's existing consent. The game collects no data, and feedback notes record no names.
+- **Teacher view:** Jeff sees progress and journal entries through the summary scholars copy and paste. There is no teacher dashboard in version 1.
 
 ## Open questions
 
-- Which school-approved site will host the game, and who sets it up?
-- Should lessons be required before a checkpoint, or only available?
-- Who sees the crew journal, and how is it shared with the teacher, if at all?
-- What progress export does the teacher need, and does it go into the school's gradebook?
-- Which scholars will playtest Chapter 1, and how is consent handled?
+- Vercel or Render, and who sets it up?
+- Does the prompt text that `input()` shows count as printed output in a checkpoint?
+- How does a scholar give `input()` answers when running a lesson example or using Try?
