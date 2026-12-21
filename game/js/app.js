@@ -71,6 +71,10 @@ function chapterState(chapter) {
   return state.chapters[chapter.id] ?? newChapterState();
 }
 
+// Goes up each time Start fresh or a save code replaces the saved state. A Check that
+// started before then belongs to the old state, so its result is dropped.
+let stateVersion = 0;
+
 function setChapterState(chapter, next) {
   state = { ...state, chapters: { ...state.chapters, [chapter.id]: next } };
   store.save(state);
@@ -556,12 +560,23 @@ function nextStepAfter(chapter, step) {
 
 async function doCheck(chapter, step) {
   const code = refs.editor.value;
+  const version = stateVersion;
+  const result = await runner.check(code, step.sets);
+  if (version !== stateVersion) return;
+
+  // Read the record after the run, not before it. Hints and the worked solution stay
+  // usable while a Check runs, and what the scholar opened then has to stay (R-19, R-20).
   const before = recordFor(chapter, step.id);
   const repeat = isRepeat(before, code);
-  const result = await runner.check(code, step.sets);
-  if (refs.step !== step) return;
   const after = afterCheck(before, result.passed, code);
   if (after !== before) setRecord(chapter, step.id, after);
+
+  // The scholar may have moved to another step while the Check ran. The result is saved
+  // either way, and only shown if this checkpoint is still on screen.
+  if (refs.step !== step) {
+    if (refs.chapter === chapter) refreshChrome();
+    return;
+  }
 
   const shown = result.sets.at(-1) ?? null;
   renderTranscript(refs.output, shown?.transcript ?? []);
@@ -837,6 +852,7 @@ function openStartFresh(opener) {
 
 // Start fresh removes all Current data from this device (R-27).
 function startFresh() {
+  stateVersion++;
   store.clearAll();
   state = emptyState();
   applyTheme();
@@ -884,6 +900,7 @@ function openSaveCode(opener) {
       }
 
       function restore() {
+        stateVersion++;
         state = { ...decoded, format: 1, theme: state.theme };
         store.save(state);
         store.flush();

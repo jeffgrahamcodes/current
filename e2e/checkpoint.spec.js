@@ -1,6 +1,18 @@
 // Checkpoints: Try, Check, hints, the worked solution, and points (INT-03, INT-05).
 import { expect, test } from "./fixtures.js";
-import { SOLUTIONS, answersBox, keeperBox, openCheckpoint, outputPanel, pointsChip, resultBox, stepRow, writeCode } from "./helpers.js";
+import {
+  SOLUTIONS,
+  answersBox,
+  keeperBox,
+  openCheckpoint,
+  outputPanel,
+  pointsChip,
+  readSaved,
+  resultBox,
+  stepRow,
+  waitForPython,
+  writeCode,
+} from "./helpers.js";
 
 const NOT_QUITE = ['name = input("Name: ")', 'print("Crew member:" + name)', 'print("Status: ready")'];
 
@@ -147,4 +159,83 @@ test("the header total matches the points table, and How points work explains it
   await expect(dialog).toContainText("Try is free practice. It never counts as a Check.");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+});
+
+// A Check can run for up to 4.5 seconds. Hints, the worked solution, and the step row
+// stay usable while it runs, so its result must not undo what the scholar did meanwhile.
+
+const ENDLESS = ["while True:", "    pass"];
+const TIMEOUT_LINE = "I stopped your code after about 5 seconds.";
+
+async function startLongCheck(page) {
+  await writeCode(page, ENDLESS);
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-python", "running");
+}
+
+// Fails the test if the Check already ended, since then nothing happened during it.
+async function expectStillRunning(page) {
+  expect(await page.locator("html").getAttribute("data-python")).toBe("running");
+}
+
+async function waitForCheckToEnd(page) {
+  await expect(keeperBox(page)).toContainText(TIMEOUT_LINE, { timeout: 8_000 });
+  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeEnabled({ timeout: 60_000 });
+}
+
+test("a hint opened while a Check runs stays open after the Check ends, and counts for points (R-19, INT-05)", async ({ page }) => {
+  await writeCode(page, NOT_QUITE);
+  await check(page);
+  await startLongCheck(page);
+  await page.getByRole("button", { name: "Show a hint (1 of 3)" }).click();
+  const hints = page.getByRole("listitem").filter({ hasText: /^Hint \d/ });
+  await expect(hints).toHaveCount(1);
+  await expectStillRunning(page);
+
+  await waitForCheckToEnd(page);
+  await expect(hints).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Show a hint (2 of 3)" })).toBeVisible();
+
+  // Two Checks that didn't pass and one hint: 5 points, with no bonus.
+  await writeCode(page, SOLUTIONS.c1);
+  await check(page);
+  await expect(resultBox(page)).toContainText("You earned 5 Pioneer Points.");
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 5");
+});
+
+test("the worked solution opened while a Check runs stays open, and passing marks it Reviewed (R-20, INT-05)", async ({ page }) => {
+  for (const line of ['print("one")', 'print("two")', 'print("three")']) {
+    await writeCode(page, [line]);
+    await check(page);
+  }
+  await startLongCheck(page);
+  await page.getByRole("button", { name: "See the worked solution" }).click();
+  await page.getByRole("dialog", { name: "Open the worked solution?" }).getByRole("button", { name: "Open the solution" }).click();
+  const solution = page.getByRole("region", { name: "Worked solution" });
+  await expect(solution).toBeVisible();
+  await expectStillRunning(page);
+
+  await waitForCheckToEnd(page);
+  await expect(solution).toBeVisible();
+  await expect(page.getByRole("button", { name: "See the worked solution" })).toHaveCount(0);
+
+  await writeCode(page, SOLUTIONS.c1);
+  await check(page);
+  await expect(resultBox(page)).toContainText("This checkpoint is marked Reviewed. It earns 0 Pioneer Points.");
+  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText("Reviewed, 0 points");
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 0");
+});
+
+test("a Check still counts when the scholar moves to another step while it runs (INT-05)", async ({ page }) => {
+  await startLongCheck(page);
+  await stepRow(page).getByRole("button", { name: /Lesson 1/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lesson 1: Say it with print");
+  await expectStillRunning(page);
+
+  // Python is ready again once the Check has timed out and the worker has restarted.
+  await waitForPython(page);
+  await stepRow(page).getByRole("button", { name: /Checkpoint 1/ }).click();
+  await expect(page.getByRole("button", { name: "Show a hint (1 of 3)" })).toBeVisible();
+  await page.waitForTimeout(1_000);
+  expect((await readSaved(page)).chapters.ch1.checkpoints.c1).toMatchObject({ failedChecks: 1, passed: false });
 });

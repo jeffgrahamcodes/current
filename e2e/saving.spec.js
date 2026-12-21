@@ -219,3 +219,51 @@ test("every visit opens on the start screen, which shows what's saved but never 
   await expect(page.getByText("A private thought", { exact: false })).toHaveCount(0);
   expect(await page.content()).not.toContain("A private thought");
 });
+
+// A Check can still be running when the saved state is replaced. Its result belongs to
+// the state it started with, so it must not write into the new one.
+
+async function startLongCheck(page) {
+  await openCheckpoint(page, 1);
+  await writeCode(page, ["while True:", "    pass"]);
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-python", "running");
+}
+
+async function expectStillRunning(page) {
+  expect(await page.locator("html").getAttribute("data-python")).toBe("running");
+}
+
+test("Start fresh while a Check runs leaves the device clear (R-27)", async ({ page }) => {
+  await startLongCheck(page);
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "Start fresh" }).click();
+  await page.getByRole("dialog", { name: "Start fresh?" }).getByRole("button", { name: "Clear this Chromebook" }).click();
+  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+  await expectStillRunning(page);
+
+  // Python is ready again once the Check has timed out and the worker has restarted.
+  await waitForPython(page);
+  await page.waitForTimeout(SAVE_WAIT);
+  expect(await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)).toBeNull();
+  await expect(page.getByText("Is this yours?")).toHaveCount(0);
+});
+
+test("a save code loaded while a Check runs keeps the restored progress (R-26)", async ({ page }) => {
+  await startLongCheck(page);
+  const restored = chapterState({ checkpoints: { c1: record({ failedChecks: 2, lastFailedHash: "12345678", hintsOpened: 1 }) } });
+  const { encodeSaveCode } = await import("../game/js/savecode.js");
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "Use a save code" }).click();
+  const dialog = page.getByRole("dialog", { name: "Use a save code" });
+  await dialog.getByLabel("Paste your save code").fill(encodeSaveCode({ format: 1, chapters: { ch1: restored } }));
+  await dialog.getByRole("button", { name: "Load my progress" }).click();
+  await dialog.getByRole("button", { name: "Replace it" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Checkpoint 1: Sign the crew in");
+  await expectStillRunning(page);
+
+  await waitForPython(page);
+  await page.waitForTimeout(SAVE_WAIT);
+  expect((await readSaved(page)).chapters.ch1.checkpoints.c1).toEqual(restored.checkpoints.c1);
+  await expect(page.getByRole("button", { name: "Show a hint (2 of 3)" })).toBeVisible();
+});
