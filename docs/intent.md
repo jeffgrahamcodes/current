@@ -36,7 +36,7 @@ The first time through a chapter, scholars step through each lesson before the c
 A checkpoint has two buttons:
 
 - **Try** runs the scholar's code with the answers in the Answers box, the same box the lessons use. It's free practice and never counts as an attempt.
-- **Check** runs the code with scripted inputs, using at least two sets of answers so that hard-coded output can't pass. It compares the lines from `print()` to the expected lines in order. Extra spaces at the end of a line and blank lines are ignored. Capitals and punctuation still count. Each Check that doesn't pass is a failed Check.
+- **Check** runs the code with scripted inputs, using at least two sets of answers so that hard-coded output can't pass. It passes when the expected lines appear in the lines from `print()`, in the same order. Extra printed lines are allowed. Extra spaces at the end of a line and blank lines are ignored. Capitals and punctuation still count. Each Check that doesn't pass is a failed Check, unless the code hasn't changed since the last failed Check. That Check shows the same result and doesn't add to the count. Spaces at the end of a line and blank lines don't count as changes.
 
 The output panel shows each `input()` prompt next to its answer, like a terminal. Prompt text is never checked, so any wording passes.
 
@@ -49,7 +49,8 @@ Keeper, the crew's voice in the game, translates common Python errors into a pla
 - TypeError from mixing text and numbers, such as `"Age: " + 5`.
 - ValueError from `int()` on text, such as `int("ten")`.
 - EOFError, when the code calls `input()` more times than there are answers, in the Answers box or in a Check.
-- Code that runs longer than 5 seconds.
+- ZeroDivisionError, such as dividing by an answer of 0.
+- Code that runs too long. The game stops it after 4.5 seconds, so it always stops within 5 seconds.
 
 For any other error, Keeper shows the raw error with the **Debug First** prompt, a short checklist:
 
@@ -59,7 +60,7 @@ For any other error, Keeper shows the raw error with the **Debug First** prompt,
 
 ### Hints and points
 
-Hints unlock after a failed Check, and each one appears only when the scholar asks for it. The worked solution unlocks after three failed Checks and is marked "reviewed," not "earned."
+Hints unlock after a failed Check, and each one appears only when the scholar asks for it. The worked solution unlocks after three failed Checks and is marked "reviewed," not "earned." The scholar still finishes the checkpoint with a passing Check.
 
 Pioneer Points are awarded once per checkpoint:
 
@@ -99,6 +100,7 @@ Scholars share Chromebooks and may not get the same one next class, so progress 
 - The game collects no personal data. Journal text and save codes leave the page only when a scholar copies them.
 - Story text stays free of violence, crime, police, and real people or businesses.
 - Scholar-facing text is written at about a 6th grade reading level, with short sentences.
+- No scholar-facing text uses shaming language or the words "wrong" or "failed."
 - Chapter 1 is ready for a scholar playtest in January 2027.
 - Not in version 1: accounts, leaderboards or comparisons between scholars, an AI chatbot, graphics beyond text and simple layout, automatic grades that replace the teacher's judgment, a direct link to the school's gradebook, offline play or designing for play at home, tested screen reader support, and text in languages other than English.
 
@@ -108,7 +110,7 @@ Other docs cite these as INT-01 through INT-09, by number.
 
 1. A scholar opens the link on a school Chromebook on the school network, with nothing cached, and the first lesson example is ready to run within 20 seconds, with no install and no sign-in.
 2. Student code that loops forever stops within 5 seconds, the page stays responsive, and Keeper explains that the code ran too long and suggests checking for a loop that never ends.
-3. A checkpoint passes any correct program that prints the expected lines in order, ignoring spaces at the end of a line, blank lines, and the text of `input()` prompts, and fails a program that hard-codes its output without reading input.
+3. A checkpoint passes any correct program that prints the expected lines in order, ignoring spaces at the end of a line, blank lines, extra printed lines, and the text of `input()` prompts, and fails a program that hard-codes its output without reading input.
 4. Every common Chapter 1 error listed under "Keeper and errors" shows its matching Keeper line, unknown errors show the Debug First prompt with the raw error, and no Keeper line uses shaming language or the words "wrong" or "failed."
 5. Hints appear only after a failed Check and only when clicked, the worked solution unlocks only after three failed Checks, and Try never counts as an attempt. Points match the points table and are awarded once per checkpoint, no matter how many times the scholar runs it.
 6. A scholar's code, points, lesson progress, and journal entries survive a page refresh. A save code copied on one Chromebook restores them on another, and Start fresh clears them from the device. The game still runs, with a note, if browser storage is blocked.
@@ -121,7 +123,14 @@ Other docs cite these as INT-01 through INT-09, by number.
 - **Playtest consent:** playtests are a normal class activity under the school's existing consent. The game collects no data, and feedback notes record no names.
 - **Teacher view:** Jeff sees progress and journal entries through the summary scholars copy and paste. There is no teacher dashboard in version 1.
 - **Hosting:** Jeff deploys a one-line test page to Vercel and to Render and opens both on a school Chromebook on the school network. If both load, the game goes on Vercel. If Vercel is blocked, it goes on Render.
+- **Output matching:** Check passes when the expected lines appear in order. Extra printed lines are allowed, so a scholar who asks a question with `print()` before calling `input()` still passes.
+- **Repeat Checks:** a Check on unchanged code doesn't count as another failed Check, so opening the worked solution takes three real attempts.
+- **After the worked solution:** the scholar still passes a Check. The checkpoint is then marked Reviewed, and the next one opens.
+- **Step order:** Chapter 1 runs its lessons first, then its checkpoints. Revisit after the playtest.
+- **Time limit:** the game stops code at 4.5 seconds, which leaves room for timer delay inside the 5 seconds in INT-02.
+- **Save codes:** Pioneer Points are for motivation only and don't count toward grades or rewards. A save code carries a checksum to catch a cut-off paste, and it doesn't need to be tamper-proof.
+- **Words:** "wrong" and "failed" stay out of all scholar-facing text, not only Keeper's lines.
 
 ## Open questions
 
-None right now.
+- **Chromebook sign-in:** do scholars sign in to Chromebooks with their own school accounts, and do the Chromebooks erase data at sign-out? Ask IT. The design works either way, but the answer decides whether the save code is the only way to continue from one class to the next.

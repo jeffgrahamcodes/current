@@ -4,7 +4,7 @@
 
 * `docs/intent.md`: what we're building, the problem, the constraints, and the success criteria
 * `docs/TECH_STACK.md`: the stack and the commands
-* `docs/BRAND.md`: the look, for any UI work
+* `.claude/skills/brand/SKILL.md` (the `brand` skill): the look and the tone, for any UI work or scholar-facing text
 * `docs/STATUS.md`: what's done so far
 
 ## Working rules
@@ -14,6 +14,6 @@
 * Write the tests for a success criterion before the code that meets it.
 * Don't change a success criterion to make a test pass. If a criterion is wrong, propose the change and wait for approval.
 * If a request conflicts with `docs/intent.md`, stop and ask.
-* Scholar-facing text follows the tone and reading level in `docs/intent.md`. Check it against `docs/BRAND.md` for tone.
+* Scholar-facing text follows the tone and reading level in `docs/intent.md`. Check it against the `brand` skill for tone.
 
 Update `docs/STATUS.md` when you finish a piece of work.
