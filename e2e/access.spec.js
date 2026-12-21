@@ -90,6 +90,10 @@ test("dialogs take focus, close on Esc, and give focus back to the button that o
   expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+  // Chrome moves focus back as Esc closes the dialog, but the app's close handler,
+  // which removes the dialog and focuses the opener, runs a moment later. Wait for it,
+  // or the next key can land before that late focus() moves focus back (flaky).
+  await expect(page.locator("dialog")).toHaveCount(0);
   await expect(more).toBeFocused();
 
   const points = page.getByRole("button", { name: "How points work" });
@@ -97,6 +101,7 @@ test("dialogs take focus, close on Esc, and give focus back to the button that o
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "How points work" })).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).toHaveCount(0);
   await expect(points).toBeFocused();
 
   // A dialog opened from inside More gives focus back to More.
@@ -105,6 +110,7 @@ test("dialogs take focus, close on Esc, and give focus back to the button that o
   await page.getByRole("dialog", { name: "More" }).getByRole("button", { name: "Start fresh" }).click();
   await expect(page.getByRole("dialog", { name: "Start fresh?" })).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).toHaveCount(0);
   await expect(more).toBeFocused();
 });
 

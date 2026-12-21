@@ -11,7 +11,8 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 20_000 },
   fullyParallel: true,
-  forbidOnly: Boolean(process.env.CI),
+  // A stray test.only would skip every other test, so it fails the run instead.
+  forbidOnly: true,
   retries: 0,
   reporter: "list",
   use: {

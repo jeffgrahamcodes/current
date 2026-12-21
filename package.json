@@ -9,7 +9,7 @@
     "dev": "vite game",
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
-    "test": "npm run test:py && npm run test:js && npm run test:e2e",
+    "test": "node scripts/test.mjs",
     "test:py": "uv run pytest",
     "test:js": "vitest run",
     "test:e2e": "playwright test"

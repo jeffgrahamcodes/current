@@ -29,7 +29,7 @@ tests/
   content/            pytest tests for chapter data and the text rules
   js/                 Vitest tests for points, storage, save code, and hint logic
 e2e/                  Playwright end-to-end tests in Chrome
-scripts/              copy-pyodide.mjs, build.mjs, serve.mjs
+scripts/              copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs
 docs/                 intent.md, BRAND.md, STATUS.md, this file
 package.json          npm scripts and dev dependencies
 pyproject.toml        pytest and textstat as uv dev dependencies, no package code
@@ -43,7 +43,7 @@ Chapter content lives in data files, not in the page code, so Chapter 2 can be a
 Commands are npm scripts in `package.json` at the repo root. They work the same on Mac, Linux, and Windows.
 
 - `npm run dev` serves `game/` on a local port with Vite (a dev server only; the built files are plain static files).
-- `npm test` runs the pytest checker tests through `uv run pytest`, then the Vitest tests, then the Playwright tests, and fails if any test fails. `npm run test:py`, `npm run test:js`, and `npm run test:e2e` run one runner each.
+- `npm test` runs the pytest tests through `uv run pytest`, then the Vitest tests, then the Playwright tests (`scripts/test.mjs`). It runs all three even if one fails, ends with a pass or FAIL line for each, and exits with an error if any test failed. A stray `.only` in Vitest or Playwright fails the run instead of skipping the other tests. `npm run test:py`, `npm run test:js`, and `npm run test:e2e` run one runner each.
 - `npm run build` copies the game, including the Pyodide files, to `dist/`, ready to deploy, and prints a size report, raw and gzipped.
 - `npm run serve` serves `dist/` with the headers from `vercel.json` through `scripts/serve.mjs`. Vite's dev server doesn't send those headers, so Playwright tests the built game through this server.
 - `npm install` copies the Pyodide runtime from `node_modules/pyodide` into `game/pyodide/0.26.4/` (`scripts/copy-pyodide.mjs`).

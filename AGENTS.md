@@ -16,4 +16,10 @@
 * If a request conflicts with `docs/intent.md`, stop and ask.
 * Scholar-facing text follows the tone and reading level in `docs/intent.md`. Check it against the `brand` skill for tone.
 
+## Tests
+
+* Run `npm test` before calling a piece of work done. It must pass.
+* It runs every pytest, Vitest, and Playwright test, keeps going after a runner fails, ends with a pass or FAIL line for each runner, and exits with an error if any test failed. A stray `.only` fails the run.
+* It needs `npm install` (which copies Pyodide into `game/pyodide/`), uv, and Google Chrome. Playwright builds `dist/` and starts its own server.
+
 Update `docs/STATUS.md` when you finish a piece of work.
