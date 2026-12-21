@@ -437,7 +437,7 @@ Chapter screen at 1366 by 768, checkpoint view:
 +------------------------------------------------------------------------------------+
 | Current  /Chapter 1: Open the Doors/      [Pioneer Points 17] [Copy my progress] [More] |
 +------------------------------------------------------------------------------------+
-| Lesson 1 Done | Lesson 2 Done | Lesson 3 Done | Checkpoint 1 Open | 2 Locked | 3 Locked |
+| Lesson 1 Done - Lesson 2 Done - Lesson 3 Done - Checkpoint 1 Open - 2 Locked - 3 Locked - Journal Locked |
 +-----------------------------------+------------------------------------------------+
 | Checkpoint 1: Sign the crew in    | main.py                                        |
 |                                   | +--+-----------------------------------------+ |
@@ -460,6 +460,8 @@ Chapter screen at 1366 by 768, checkpoint view:
 ```
 
 The lesson view uses the same frame. The left side holds the lesson text and "Try this," and the right side has Run, Reset example, and Next. More opens a panel with Use a save code, Start fresh, the theme toggle, and How points work. The step row names each state in words, never by color alone.
+
+**Chosen look (settled with Jeff on 2026-12-21):** `docs/mockups/mockup-a-route.html`. The step row runs across the page, under the header, as seven stops: three lessons, three checkpoints, and the crew journal. A line joins the stops. It is solid up to the current step and dashed after it. Try and Check are both primary buttons. The mockup's labels and notes, such as "From Try. Try never counts as a Check." and "Hints show up here if a Check doesn't pass. They open one at a time, when you ask.", are approved drafts for `text/ui.json`. Mockups B (a step list in a sidebar) and C (steps inside the header) were set aside as too busy.
 
 At 900 CSS pixels wide or less (a 1366 screen at 150% zoom or more), the page becomes one column: task, editor, Answers, buttons, output, Keeper, then hints. The header wraps to two rows, and the banner shortens to "Chapter 1."
 

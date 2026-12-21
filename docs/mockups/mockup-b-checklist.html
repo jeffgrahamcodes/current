@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current mockup B: Crew checklist</title>
+<!--
+  Mockup B, "Crew checklist". Chapter screen, checkpoint view, dark mode.
+  The step row becomes a list down the left side, with each step's title, so a
+  scholar sees the whole chapter at once. Three columns: steps, task, code.
+  State shown: checkpoint 3 after one Check that didn't pass. Hint 1 is open,
+  and a Try hit a TypeError, so Keeper explains it and the editor marks line 3.
+  Serves INT-04 (Keeper line), INT-05 (hint unlocking), INT-09 (dark-mode contrast).
+  Static mockup: no scripts, and the only requests are the local font files.
+  Set data-theme="light" on <html> to see light mode.
+-->
+<style>
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --page: #F4F4F4;        --panel: #FFFFFF;      --ink: #243247;
+  --panel-edge: #D9D9D9;  --field-edge: #243247;
+  --primary: #377421;     --on-primary: #FFFFFF; --primary-edge: #377421;
+  --accent: #FFD966;      --on-accent: #243247;
+  --link: #377421;        --focus: #243247;
+  --terminal: #243247;    --on-terminal: #FFFFFF; --terminal-edge: #243247;
+  --editor: #FFFFFF;      --gutter: #F4F4F4;      --inset: #F4F4F4;
+  --keeper: #D9D9D9;      --on-keeper: #243247;   --keeper-edge: #D9D9D9;
+  --navy: #243247; --white: #FFFFFF; --grey: #D9D9D9; --gold: #FFD966;
+  --sans: Arial, Arimo, "Liberation Sans", Helvetica, sans-serif;
+  --mono: "JetBrains Mono", Cousine, monospace;
+}
+:root[data-theme="dark"] {
+  --page: #243247;        --panel: #2E3E57;      --ink: #FFFFFF;
+  --panel-edge: #2E3E57;  --field-edge: #D9D9D9;
+  --primary-edge: #D9D9D9;
+  --link: #FFD966;        --focus: #FFD966;
+  --terminal-edge: #D9D9D9;
+  --editor: #243247;      --gutter: #2E3E57;      --inset: #243247;
+  --keeper: #2E3E57;      --on-keeper: #FFFFFF;   --keeper-edge: #D9D9D9;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.5; }
+h1, h2 { margin: 0; line-height: 1.25; }
+h1 { font-size: 1.375rem; }
+h2 { font-size: 1.125rem; }
+p { margin: 0; }
+ol { margin: 0; padding: 0; list-style: none; }
+code { font-family: var(--mono); font-size: .9375rem; }
+a { color: var(--link); text-underline-offset: .15em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+.note { font-size: .875rem; }
+
+/* Header: the main banner, with the page's one angled element. */
+.bar { --focus: var(--gold); display: flex; flex-wrap: wrap; align-items: stretch; min-height: 4rem; background: var(--navy); color: var(--white); }
+.product { display: flex; align-items: center; padding: 0 1.25rem 0 1.5rem; font-size: 1.5rem; font-weight: bold; }
+.banner { display: flex; align-items: center; padding: 0 3rem 0 1.25rem; background: var(--primary); color: var(--white); font-size: 1.125rem; font-weight: bold; clip-path: polygon(0 0, 100% 0, calc(100% - 1.75rem) 100%, 0 100%); }
+.bar-end { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-left: auto; padding: .625rem 1.5rem; }
+.points { display: inline-flex; align-items: baseline; gap: .5rem; padding: .375rem .875rem; border-radius: 4px; background: var(--gold); color: var(--navy); font-weight: bold; }
+.points-num { font-family: var(--mono); font-size: 1.125rem; }
+.btn-bar { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--grey); border-radius: 4px; background: transparent; color: var(--white); font-family: var(--sans); font-size: 1rem; font-weight: bold; cursor: pointer; }
+
+/* Three columns: steps, task and hints, code. */
+.layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.25rem; align-items: start; padding: 1.25rem 1.5rem 1.5rem; }
+.panel { padding: 1.25rem; border: 1px solid var(--panel-edge); border-radius: 6px; background: var(--panel); }
+
+/* The checklist. */
+.steps-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.step-list { display: flex; flex-direction: column; gap: .25rem; margin-top: .75rem; }
+.step-list .group-start { margin-top: .875rem; }
+.step { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .625rem; border: 2px solid transparent; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.step[aria-current="step"] { border-color: var(--accent); background: var(--inset); }
+.step-text { display: flex; flex-direction: column; }
+.step-kind { font-size: .875rem; }
+.step-title { font-weight: bold; }
+.step-meta { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: .125rem; font-size: .875rem; }
+.badge { padding: .125rem .5rem; border: 1px solid var(--field-edge); border-radius: 4px; font-size: .875rem; font-weight: bold; }
+.badge-done { border-color: transparent; padding-right: 0; }
+.badge-earned { border-color: var(--primary-edge); background: var(--primary); color: var(--on-primary); }
+.badge-reviewed { border-color: var(--grey); background: var(--grey); color: var(--navy); }
+.badge-open { border-color: var(--gold); background: var(--gold); color: var(--navy); }
+.badge-locked { border-style: dashed; }
+.steps-foot { margin-top: 1rem; }
+
+.terminal { margin: 0; padding: .75rem 1rem; border: 1px solid var(--terminal-edge); border-radius: 6px; background: var(--terminal); color: var(--on-terminal); font-family: var(--mono); font-size: .9375rem; line-height: 1.5; white-space: pre; overflow-x: auto; }
+.terminal b { color: var(--gold); }
+
+.hint { padding: .75rem 1rem; border: 1px solid var(--field-edge); border-radius: 6px; background: var(--inset); }
+.hint-label { font-weight: bold; }
+
+.field { display: flex; flex-direction: column; gap: .375rem; }
+.field-label { font-weight: bold; }
+.file-name { font-family: var(--mono); font-weight: bold; }
+.editor { display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; border: 1px solid var(--field-edge); border-radius: 4px; background: var(--editor); }
+.editor:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.gutter { padding: .5rem 0; background: var(--gutter); font-family: var(--mono); font-size: .9375rem; line-height: 1.5; text-align: right; user-select: none; }
+.gutter span { display: block; padding: 0 .625rem; }
+.gutter .flag { background: var(--gold); color: var(--navy); font-weight: bold; }
+textarea.code { display: block; width: 100%; margin: 0; padding: .5rem .75rem; border: 0; background: transparent; color: var(--ink); font-family: var(--mono); font-size: .9375rem; line-height: 1.5; white-space: pre; overflow-x: auto; resize: none; }
+.editor textarea.code:focus-visible { outline: none; }
+textarea.answers { border: 1px solid var(--field-edge); border-radius: 4px; background: var(--editor); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.btn { min-height: 2.75rem; padding: 0 1.75rem; border: 1px solid var(--field-edge); border-radius: 4px; background: var(--panel); color: var(--ink); font-family: var(--sans); font-size: 1rem; font-weight: bold; cursor: pointer; }
+.btn-primary { border-color: var(--primary-edge); background: var(--primary); color: var(--on-primary); }
+.btn-wide { align-self: flex-start; padding: 0 1rem; }
+.out-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+
+.keeper { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; border: 1px solid var(--keeper-edge); border-radius: 6px; background: var(--keeper); color: var(--on-keeper); }
+.keeper-label { align-self: flex-start; padding: .125rem .625rem; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: bold; }
+.keeper-raw { font-size: .875rem; }
+.keeper-raw code { font-size: .8125rem; }
+
+@media (max-width: 75rem) {
+  .layout { grid-template-columns: 15rem minmax(0, 1fr); }
+  .work { grid-column: 2; }
+  .steps { grid-row: span 2; }
+}
+@media (max-width: 56.25rem) {
+  .banner-long { display: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .work { grid-column: auto; }
+  .steps { grid-row: auto; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <span class="product">Current</span>
+  <div class="banner"><span>Chapter 1<span class="banner-long">: Open the Doors</span></span></div>
+  <div class="bar-end">
+    <span class="points">Pioneer Points <span class="points-num">10</span></span>
+    <button class="btn-bar" type="button">Copy my progress</button>
+    <button class="btn-bar" type="button">More</button>
+  </div>
+</header>
+
+<main class="layout">
+  <nav class="panel steps" aria-labelledby="steps-title">
+    <div class="steps-head">
+      <h2 id="steps-title">Chapter 1 steps</h2>
+      <span class="note">5 of 7 done</span>
+    </div>
+    <ol class="step-list">
+      <li><a class="step" href="#lesson-1"><span class="step-text"><span class="step-kind">Lesson 1</span><span class="step-title">Say it with print</span></span><span class="badge badge-done">Done</span></a></li>
+      <li><a class="step" href="#lesson-2"><span class="step-text"><span class="step-kind">Lesson 2</span><span class="step-title">Ask with input</span></span><span class="badge badge-done">Done</span></a></li>
+      <li><a class="step" href="#lesson-3"><span class="step-text"><span class="step-kind">Lesson 3</span><span class="step-title">Text and numbers</span></span><span class="badge badge-done">Done</span></a></li>
+      <li class="group-start"><a class="step" href="#checkpoint-1"><span class="step-text"><span class="step-kind">Checkpoint 1</span><span class="step-title">Sign the crew in</span></span><span class="step-meta"><span class="badge badge-earned">Earned</span><span>10 points</span></span></a></li>
+      <li><a class="step" href="#checkpoint-2"><span class="step-text"><span class="step-kind">Checkpoint 2</span><span class="step-title">Post the jobs</span></span><span class="step-meta"><span class="badge badge-reviewed">Reviewed</span><span>0 points</span></span></a></li>
+      <li><a class="step" href="#checkpoint-3" aria-current="step"><span class="step-text"><span class="step-kind">Checkpoint 3</span><span class="step-title">Count the power</span></span><span class="badge badge-open">Open</span></a></li>
+      <li class="group-start"><div class="step" aria-disabled="true"><span class="step-text"><span class="step-kind">End of chapter</span><span class="step-title">Crew journal</span></span><span class="badge badge-locked">Locked</span></div></li>
+    </ol>
+    <p class="steps-foot"><a href="#points">How points work</a></p>
+  </nav>
+
+  <div class="stack">
+    <section class="panel task stack" aria-labelledby="task-title">
+      <h1 id="task-title">Checkpoint 3: Count the power</h1>
+      <p>Ask how many rooms there are. Then ask how many lights are in each room. Print the lights to check.</p>
+      <p>Each light needs 2 batteries. Print the batteries needed too. Your lines should look like the example run.</p>
+      <h2>Example run</h2>
+<pre class="terminal">How many rooms? <b>3</b>
+Lights in each room? <b>4</b>
+Lights to check: 12
+Batteries needed: 24</pre>
+    </section>
+
+    <section class="panel stack" aria-labelledby="hints-title">
+      <h2 id="hints-title">Hints</h2>
+      <div class="hint">
+        <p class="hint-label">Hint 1 of 3</p>
+        <p><code>input()</code> gives you text. Put <code>int()</code> around <code>input()</code> to get a number.</p>
+      </div>
+      <button class="btn btn-wide" type="button">Show the next hint (2 of 3)</button>
+    </section>
+  </div>
+
+  <section class="panel work stack" aria-label="Your code">
+    <div class="field">
+      <label class="file-name" for="code">main.py</label>
+      <div class="editor">
+        <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span class="flag">3</span><span>4</span><span>5</span><span>6</span></div>
+        <textarea id="code" class="code" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="editor-note">rooms = input("How many rooms? ")
+per_room = input("Lights in each room? ")
+lights = rooms * per_room
+print("Lights to check:", lights)
+</textarea>
+      </div>
+      <p class="note" id="editor-note">To leave the editor, press Esc, then Tab.</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="answers">Answers, one per line</label>
+      <textarea id="answers" class="code answers" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">3
+4</textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="button">Try</button>
+      <button class="btn btn-primary" type="button">Check</button>
+      <span class="note">Ctrl+Enter runs Try.</span>
+    </div>
+
+    <div class="field">
+      <div class="out-head">
+        <h2 id="output-title">Output</h2>
+        <span class="note">From Try. Try never counts as a Check.</span>
+      </div>
+<pre class="terminal" tabindex="0" aria-labelledby="output-title">How many rooms? <b>3</b>
+Lights in each room? <b>4</b></pre>
+    </div>
+
+    <section class="keeper" aria-live="polite" aria-label="Keeper">
+      <span class="keeper-label">Keeper</span>
+      <p>Line 3 does math with text. <code>input()</code> always gives text. Use <code>int()</code> to turn it into a number first.</p>
+      <p class="keeper-raw">Python's message: <code>TypeError: can't multiply sequence by non-int of type 'str'</code></p>
+    </section>
+  </section>
+</main>
+
+</body>
+</html>

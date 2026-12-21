@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current mockup A: The route</title>
+<!--
+  Mockup A, "The route". Chapter screen, checkpoint view, light mode.
+  Chosen look, settled with Jeff on 2026-12-21 (docs/spec.md section 6.1).
+  The layout follows docs/spec.md section 6.1 as written. The step row is a
+  route of stops joined by a line: solid up to where the scholar is, dashed after.
+  State shown: checkpoint 3 after a Try, before any Check, so no hints yet.
+  Serves INT-09 (keyboard, contrast, 200% zoom) and shows the states behind INT-05.
+  Static mockup: no scripts, and the only requests are the local font files.
+  Set data-theme="dark" on <html> to see dark mode.
+-->
+<style>
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  --page: #F4F4F4;        --panel: #FFFFFF;      --ink: #243247;
+  --panel-edge: #D9D9D9;  --field-edge: #243247;
+  --primary: #377421;     --on-primary: #FFFFFF; --primary-edge: #377421;
+  --accent: #FFD966;      --on-accent: #243247;
+  --link: #377421;        --focus: #243247;
+  --terminal: #243247;    --on-terminal: #FFFFFF; --terminal-edge: #243247;
+  --editor: #FFFFFF;      --gutter: #F4F4F4;
+  --navy: #243247; --white: #FFFFFF; --grey: #D9D9D9; --gold: #FFD966;
+  --sans: Arial, Arimo, "Liberation Sans", Helvetica, sans-serif;
+  --mono: "JetBrains Mono", Cousine, monospace;
+}
+:root[data-theme="dark"] {
+  --page: #243247;        --panel: #2E3E57;      --ink: #FFFFFF;
+  --panel-edge: #2E3E57;  --field-edge: #D9D9D9;
+  --primary-edge: #D9D9D9;
+  --link: #FFD966;        --focus: #FFD966;
+  --terminal-edge: #D9D9D9;
+  --editor: #243247;      --gutter: #2E3E57;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.5; }
+h1, h2 { margin: 0; line-height: 1.25; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.125rem; }
+p { margin: 0; }
+code { font-family: var(--mono); font-size: .9375rem; }
+a { color: var(--link); text-underline-offset: .15em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+.note { font-size: .875rem; }
+
+/* Header: the main banner. The green block's angled edge is the page's one angled element. */
+.bar { --focus: var(--gold); display: flex; flex-wrap: wrap; align-items: stretch; min-height: 4rem; background: var(--navy); color: var(--white); }
+.product { display: flex; align-items: center; padding: 0 1.25rem 0 1.5rem; font-size: 1.5rem; font-weight: bold; }
+.banner { display: flex; align-items: center; padding: 0 3rem 0 1.25rem; background: var(--primary); color: var(--white); font-size: 1.125rem; font-weight: bold; clip-path: polygon(0 0, 100% 0, calc(100% - 1.75rem) 100%, 0 100%); }
+.bar-end { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-left: auto; padding: .625rem 1.5rem; }
+.points { display: inline-flex; align-items: baseline; gap: .5rem; padding: .375rem .875rem; border-radius: 4px; background: var(--gold); color: var(--navy); font-weight: bold; }
+.points-num { font-family: var(--mono); font-size: 1.125rem; }
+.btn-bar { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--grey); border-radius: 4px; background: transparent; color: var(--white); font-family: var(--sans); font-size: 1rem; font-weight: bold; cursor: pointer; }
+
+/* The route: one stop per step, joined by a line. */
+.route { padding: 1.25rem 1.5rem; }
+.route ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.stop { position: relative; }
+.stop + .stop::before { content: ""; position: absolute; top: 50%; right: 100%; width: 1.5rem; border-top: 2px solid var(--ink); }
+.stop.is-locked::before { border-top-style: dashed; }
+.stop-card { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 4.25rem; padding: .5rem .875rem; border: 1px solid var(--field-edge); border-radius: 6px; background: var(--panel); color: var(--ink); text-decoration: none; }
+.stop-name { font-weight: bold; }
+.stop-state { font-size: .875rem; }
+.is-earned .stop-card { border-color: var(--primary-edge); background: var(--primary); color: var(--on-primary); }
+.is-reviewed .stop-card { background: var(--grey); color: var(--navy); }
+.is-open .stop-card { border: 3px solid var(--navy); background: var(--gold); color: var(--navy); }
+.is-locked .stop-card { border-style: dashed; background: transparent; }
+
+/* Two columns: task and hints on the left, the code on the right. */
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-areas: "task work" "hints work"; gap: 1.5rem; align-items: start; padding: 0 1.5rem 1.5rem; }
+.panel { padding: 1.5rem; border: 1px solid var(--panel-edge); border-radius: 6px; background: var(--panel); }
+.task { grid-area: task; }
+.work { grid-area: work; }
+.hints { grid-area: hints; }
+.task h2 { margin-top: .5rem; }
+
+.terminal { margin: 0; padding: .75rem 1rem; border: 1px solid var(--terminal-edge); border-radius: 6px; background: var(--terminal); color: var(--on-terminal); font-family: var(--mono); font-size: .9375rem; line-height: 1.5; white-space: pre; overflow-x: auto; }
+.terminal b { color: var(--gold); }
+
+.field { display: flex; flex-direction: column; gap: .375rem; }
+.field-label { font-weight: bold; }
+.file-name { font-family: var(--mono); font-weight: bold; }
+.editor { display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; border: 1px solid var(--field-edge); border-radius: 4px; background: var(--editor); }
+.editor:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.gutter { padding: .5rem .625rem; background: var(--gutter); font-family: var(--mono); font-size: .9375rem; line-height: 1.5; text-align: right; user-select: none; }
+.gutter span { display: block; }
+textarea.code { display: block; width: 100%; margin: 0; padding: .5rem .75rem; border: 0; background: transparent; color: var(--ink); font-family: var(--mono); font-size: .9375rem; line-height: 1.5; white-space: pre; overflow-x: auto; resize: none; }
+.editor textarea.code:focus-visible { outline: none; }
+textarea.answers { border: 1px solid var(--field-edge); border-radius: 4px; background: var(--editor); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.btn { min-height: 2.75rem; padding: 0 1.75rem; border: 1px solid var(--field-edge); border-radius: 4px; background: var(--panel); color: var(--ink); font-family: var(--sans); font-size: 1rem; font-weight: bold; cursor: pointer; }
+.btn-primary { border-color: var(--primary-edge); background: var(--primary); color: var(--on-primary); }
+.out-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+
+@media (max-width: 56.25rem) {
+  .banner-long { display: none; }
+  .route ol { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .75rem; }
+  .stop + .stop::before { display: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "task" "work" "hints"; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <span class="product">Current</span>
+  <div class="banner"><span>Chapter 1<span class="banner-long">: Open the Doors</span></span></div>
+  <div class="bar-end">
+    <span class="points">Pioneer Points <span class="points-num">10</span></span>
+    <button class="btn-bar" type="button">Copy my progress</button>
+    <button class="btn-bar" type="button">More</button>
+  </div>
+</header>
+
+<nav class="route" aria-label="Chapter 1 steps">
+  <ol>
+    <li class="stop is-done"><a class="stop-card" href="#lesson-1"><span class="stop-name">Lesson 1</span><span class="stop-state">Done</span></a></li>
+    <li class="stop is-done"><a class="stop-card" href="#lesson-2"><span class="stop-name">Lesson 2</span><span class="stop-state">Done</span></a></li>
+    <li class="stop is-done"><a class="stop-card" href="#lesson-3"><span class="stop-name">Lesson 3</span><span class="stop-state">Done</span></a></li>
+    <li class="stop is-earned"><a class="stop-card" href="#checkpoint-1"><span class="stop-name">Checkpoint 1</span><span class="stop-state">Earned, 10 points</span></a></li>
+    <li class="stop is-reviewed"><a class="stop-card" href="#checkpoint-2"><span class="stop-name">Checkpoint 2</span><span class="stop-state">Reviewed, 0 points</span></a></li>
+    <li class="stop is-open"><a class="stop-card" href="#checkpoint-3" aria-current="step"><span class="stop-name">Checkpoint 3</span><span class="stop-state">Open</span></a></li>
+    <li class="stop is-locked"><div class="stop-card" aria-disabled="true"><span class="stop-name">Crew journal</span><span class="stop-state">Locked</span></div></li>
+  </ol>
+</nav>
+
+<main class="layout">
+  <section class="panel task stack" aria-labelledby="task-title">
+    <h1 id="task-title">Checkpoint 3: Count the power</h1>
+    <p>Ask how many rooms there are. Then ask how many lights are in each room. Print the lights to check.</p>
+    <p>Each light needs 2 batteries. Print the batteries needed too. Your lines should look like the example run.</p>
+    <h2>Example run</h2>
+<pre class="terminal">How many rooms? <b>3</b>
+Lights in each room? <b>4</b>
+Lights to check: 12
+Batteries needed: 24</pre>
+  </section>
+
+  <section class="panel hints stack" aria-labelledby="hints-title">
+    <h2 id="hints-title">Hints</h2>
+    <p>Hints show up here if a Check doesn't pass. They open one at a time, when you ask.</p>
+    <p><a href="#points">How points work</a></p>
+  </section>
+
+  <section class="panel work stack" aria-label="Your code">
+    <div class="field">
+      <label class="file-name" for="code">main.py</label>
+      <div class="editor">
+        <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+        <textarea id="code" class="code" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="editor-note">rooms = int(input("How many rooms? "))
+per_room = int(input("Lights in each room? "))
+lights = rooms * per_room
+print("Lights to check:", lights)
+</textarea>
+      </div>
+      <p class="note" id="editor-note">To leave the editor, press Esc, then Tab.</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="answers">Answers, one per line</label>
+      <textarea id="answers" class="code answers" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">3
+4</textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="button">Try</button>
+      <button class="btn btn-primary" type="button">Check</button>
+      <span class="note">Ctrl+Enter runs Try.</span>
+    </div>
+
+    <div class="field">
+      <div class="out-head">
+        <h2 id="output-title">Output</h2>
+        <span class="note">From Try. Try never counts as a Check.</span>
+      </div>
+<pre class="terminal" tabindex="0" aria-live="polite" aria-labelledby="output-title">How many rooms? <b>3</b>
+Lights in each room? <b>4</b>
+Lights to check: 12</pre>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>
