@@ -256,6 +256,56 @@ test.describe("200% zoom on a 1366 by 768 screen (R-35)", () => {
   });
 });
 
+test.describe("the checkpoint screen matches mockup A (spec 6.1)", () => {
+  async function answerRows(page) {
+    return answersBox(page).evaluate((box) => ({
+      rows: box.rows,
+      resize: getComputedStyle(box).resize,
+      hidden: box.scrollHeight - box.clientHeight,
+    }));
+  }
+
+  test("the Answers box starts at two rows, has no resize grip, and grows so every answer shows", async ({ page }) => {
+    await openCheckpoint(page, 2);
+    await expect(answersBox(page)).toHaveValue("Jordan\nwiring");
+    expect(await answerRows(page)).toEqual({ rows: 2, resize: "none", hidden: 0 });
+
+    await answersBox(page).fill("Ana\nwiring\nlights\nradio\nmap");
+    expect(await answerRows(page)).toEqual({ rows: 5, resize: "none", hidden: 0 });
+
+    await answersBox(page).fill("Ana");
+    expect((await answerRows(page)).rows).toBe(2);
+
+    // Coming back to the checkpoint sizes the box to the saved answers.
+    await answersBox(page).fill("Ana\nwiring\nlights");
+    await page.waitForTimeout(700);
+    await page.reload();
+    await page.getByRole("button", { name: "Keep going" }).click();
+    await expect(answersBox(page)).toHaveValue("Ana\nwiring\nlights");
+    expect(await answerRows(page)).toEqual({ rows: 3, resize: "none", hidden: 0 });
+  });
+
+  test("Reset example puts the Answers box back to its size", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Start" }).click();
+    await answersBox(page).fill("one\ntwo\nthree\nfour");
+    expect((await answerRows(page)).rows).toBe(4);
+    await page.getByRole("button", { name: "Reset example" }).click();
+    await expect(answersBox(page)).toHaveValue("");
+    expect((await answerRows(page)).rows).toBe(2);
+  });
+
+  test("How points work looks like a link but keeps a click area at least 44px tall (spec 6.4)", async ({ page }) => {
+    await openCheckpoint(page, 1);
+    const link = page.getByRole("button", { name: "How points work" });
+    const box = await link.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    // The click area doesn't push the Hints panel taller than one line of text needs.
+    const line = await link.evaluate((element) => element.parentElement.getBoundingClientRect().height);
+    expect(line).toBeLessThanOrEqual(24);
+  });
+});
+
 test.describe("theme (R-36)", () => {
   test("follows the system setting", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });

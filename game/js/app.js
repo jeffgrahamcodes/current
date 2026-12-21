@@ -128,8 +128,14 @@ darkQuery.addEventListener("change", applyTheme);
 
 // ---------------------------------------------------------------- Text and chapters
 
+// This file's address, kept in a variable on purpose. Vite's dev server (npm run dev)
+// rewrites new URL(`...${x}`, import.meta.url) into a list of the files it can see,
+// which leaves out text/ and chapters/, so the page came up blank. With a variable,
+// Vite leaves the line alone, and the built game works the same.
+const moduleUrl = import.meta.url;
+
 async function getJson(relative) {
-  const response = await fetch(new URL(`../${relative}`, import.meta.url));
+  const response = await fetch(new URL(`../${relative}`, moduleUrl));
   if (!response.ok) throw new Error(`${relative}: ${response.status}`);
   return response.json();
 }
@@ -361,6 +367,12 @@ function showKeeper(error) {
   box.hidden = false;
 }
 
+// The Answers box shows every answer without scrolling: two rows, as in mockup A,
+// and one more for each line past two.
+function fitAnswers(box) {
+  box.rows = Math.max(2, box.value.split("\n").length);
+}
+
 // The right side of a lesson or checkpoint: editor, Answers, buttons, output, and Keeper.
 function codeWork({ chapter, step, code, answers, actions, extra = [], note }) {
   const save = () => setEditor(chapter, step.id, editor.value, answersBox.value);
@@ -376,7 +388,7 @@ function codeWork({ chapter, step, code, answers, actions, extra = [], note }) {
   const answersBox = h("textarea", {
     id: "answers",
     class: "code answers",
-    rows: "3",
+    rows: "2",
     spellcheck: "false",
     autocapitalize: "off",
     autocomplete: "off",
@@ -384,7 +396,11 @@ function codeWork({ chapter, step, code, answers, actions, extra = [], note }) {
     wrap: "off",
   });
   answersBox.value = answers;
-  answersBox.addEventListener("input", save);
+  fitAnswers(answersBox);
+  answersBox.addEventListener("input", () => {
+    fitAnswers(answersBox);
+    save();
+  });
   answersBox.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
@@ -484,6 +500,7 @@ function showLesson(chapter, step) {
 function resetExample(chapter, step) {
   refs.editor.setValue(step.example.code.join("\n"));
   refs.answers.value = step.example.answers.join("\n");
+  fitAnswers(refs.answers);
   setEditor(chapter, step.id, refs.editor.value, refs.answers.value);
   refs.output.replaceChildren();
   refs.outputNote.textContent = "";
