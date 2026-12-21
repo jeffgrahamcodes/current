@@ -27,7 +27,7 @@ Chapter 1 fits in one class period: about 3 short lessons and 3 checkpoints, 40 
 
 ### Learning before checking
 
-Each chapter opens with short lessons. A lesson explains one idea in plain language and gives an example the scholar can run, change, and run again. The output or error appears right under the example. Scholars learn the tools first, then use them at the checkpoint.
+Each chapter opens with short lessons. A lesson explains one idea in plain language and gives an example the scholar can run, change, and run again. The output or error appears right under the example. When an example calls `input()`, the scholar types answers in an Answers box under the editor, one per line. The box starts with sample answers, and the scholar can change them. Scholars learn the tools first, then use them at the checkpoint.
 
 The first time through a chapter, scholars step through each lesson before the checkpoint unlocks. When they replay a chapter, they can skip the lessons.
 
@@ -35,8 +35,10 @@ The first time through a chapter, scholars step through each lesson before the c
 
 A checkpoint has two buttons:
 
-- **Try** runs the scholar's code with sample inputs. It's free practice and never counts as an attempt.
-- **Check** runs the code with scripted inputs, using at least two sets of answers so that hard-coded output can't pass. It compares the printed lines to the expected lines in order. Extra spaces at the end of a line and blank lines are ignored. Capitals and punctuation still count. Each Check that doesn't pass is a failed Check.
+- **Try** runs the scholar's code with the answers in the Answers box, the same box the lessons use. It's free practice and never counts as an attempt.
+- **Check** runs the code with scripted inputs, using at least two sets of answers so that hard-coded output can't pass. It compares the lines from `print()` to the expected lines in order. Extra spaces at the end of a line and blank lines are ignored. Capitals and punctuation still count. Each Check that doesn't pass is a failed Check.
+
+The output panel shows each `input()` prompt next to its answer, like a terminal. Prompt text is never checked, so any wording passes.
 
 ### Keeper and errors
 
@@ -46,7 +48,7 @@ Keeper, the crew's voice in the game, translates common Python errors into a pla
 - NameError, such as a typo in a variable name, or text missing its quotes.
 - TypeError from mixing text and numbers, such as `"Age: " + 5`.
 - ValueError from `int()` on text, such as `int("ten")`.
-- EOFError, when the code calls `input()` more times than the checkpoint has answers.
+- EOFError, when the code calls `input()` more times than there are answers, in the Answers box or in a Check.
 - Code that runs longer than 5 seconds.
 
 For any other error, Keeper shows the raw error with the **Debug First** prompt, a short checklist:
@@ -65,7 +67,7 @@ Pioneer Points are awarded once per checkpoint:
 | --- | --- |
 | Pass on the first Check | 10 |
 | Pass on a later Check | 5 |
-| Bonus: pass after a Check that ended in a Python error, with no hints opened | +2 |
+| Bonus: pass after a failed Check, with no hints opened | +2 |
 | Worked solution viewed before passing | 0 |
 
 ### Crew journal
@@ -82,7 +84,7 @@ Scholars share Chromebooks and may not get the same one next class, so progress 
 - Jeff, who reviews chapters before classroom use, reads the progress summaries scholars paste in, and decides what goes to scholars.
 - The browser, which runs the page and the Python runtime.
 - Pyodide, the Python runtime, served from the game's own site.
-- Vercel or Render, which the school has approved, hosting the game as static files. Which one is not chosen yet.
+- Vercel, which hosts the game as static files. Render is the backup if the school filter blocks Vercel. The school has approved both.
 - The place scholars paste progress summaries, such as Google Classroom.
 - The DPA High School CS Scope and Sequence SY26-27, which sets the unit order for each chapter.
 
@@ -90,7 +92,7 @@ Scholars share Chromebooks and may not get the same one next class, so progress 
 
 - Runs in a browser on a school Chromebook with no install, no plugins, and no admin rights.
 - Python runs through Pyodide, served from the game's own site and not from a CDN. Version 1 has no server code.
-- Hosting is on Vercel or Render. The school has approved both.
+- Hosting is on Vercel, with Render as the backup if the school filter blocks Vercel. The school has approved both.
 - Progress can't depend on staying on one device, since scholars share Chromebooks.
 - Chapter 1 uses only Unit 3 concepts: variables, input, print, str, int, and arithmetic.
 - Checkpoints use scripted inputs. Scholars never type into a live prompt during a checkpoint.
@@ -106,7 +108,7 @@ Other docs cite these as INT-01 through INT-09, by number.
 
 1. A scholar opens the link on a school Chromebook on the school network, with nothing cached, and the first lesson example is ready to run within 20 seconds, with no install and no sign-in.
 2. Student code that loops forever stops within 5 seconds, the page stays responsive, and Keeper explains that the code ran too long and suggests checking for a loop that never ends.
-3. A checkpoint passes any correct program that prints the expected lines in order, ignoring spaces at the end of a line and blank lines, and fails a program that hard-codes its output without reading input.
+3. A checkpoint passes any correct program that prints the expected lines in order, ignoring spaces at the end of a line, blank lines, and the text of `input()` prompts, and fails a program that hard-codes its output without reading input.
 4. Every common Chapter 1 error listed under "Keeper and errors" shows its matching Keeper line, unknown errors show the Debug First prompt with the raw error, and no Keeper line uses shaming language or the words "wrong" or "failed."
 5. Hints appear only after a failed Check and only when clicked, the worked solution unlocks only after three failed Checks, and Try never counts as an attempt. Points match the points table and are awarded once per checkpoint, no matter how many times the scholar runs it.
 6. A scholar's code, points, lesson progress, and journal entries survive a page refresh. A save code copied on one Chromebook restores them on another, and Start fresh clears them from the device. The game still runs, with a note, if browser storage is blocked.
@@ -118,9 +120,8 @@ Other docs cite these as INT-01 through INT-09, by number.
 
 - **Playtest consent:** playtests are a normal class activity under the school's existing consent. The game collects no data, and feedback notes record no names.
 - **Teacher view:** Jeff sees progress and journal entries through the summary scholars copy and paste. There is no teacher dashboard in version 1.
+- **Hosting:** Jeff deploys a one-line test page to Vercel and to Render and opens both on a school Chromebook on the school network. If both load, the game goes on Vercel. If Vercel is blocked, it goes on Render.
 
 ## Open questions
 
-- Vercel or Render, and who sets it up?
-- Does the prompt text that `input()` shows count as printed output in a checkpoint?
-- How does a scholar give `input()` answers when running a lesson example or using Try?
+None right now.

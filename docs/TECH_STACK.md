@@ -9,9 +9,9 @@ Current is a browser-only game. There is no server, no database, and no accounts
 1. **Frontend:** plain HTML, CSS, and JavaScript (ES modules), in `game/`. No framework in version 1, since the page is one screen with a code editor, a few panels, and a results list. Plain JavaScript keeps the build simple and the file easy for a teacher to read.
 2. **Python runtime:** Pyodide v0.26.4, served from the game's own site, not a CDN. It runs real CPython in the browser, so error messages match what scholars will see later in CodeHS. Serving it ourselves keeps every network request on the game's own site (INT-07), and a school filter can't block it by blocking a CDN.
 3. **Student code sandbox:** a Web Worker that loads Pyodide and runs student code with a hard timeout of 5 seconds. The main page stays responsive while the worker runs. This is required by INT-02, and it replaces the current main-thread run.
-4. **Checker:** a Python module, `game/checker/checker.py`, with one function, `run_student(code, answers_json)`. It runs the student's code with scripted `input()` answers, captures printed lines, and returns JSON. The page and the tests call the same function. Try runs one set of sample inputs. Check runs at least two scripted sets and compares lines in order, ignoring trailing spaces and blank lines (INT-03).
+4. **Checker:** a Python module, `game/checker/checker.py`, with one function, `run_student(code, answers_json)`. It runs the student's code with scripted `input()` answers, captures printed lines, and returns JSON. The page and the tests call the same function. It replaces `input()` so prompt text stays apart from printed lines, and returns both the `print()` lines and a transcript of prompts and answers for the output panel. Try runs the answers from the Answers box. Check runs at least two scripted sets and compares only the `print()` lines, in order, ignoring trailing spaces and blank lines (INT-03).
 5. **Saved progress:** browser `localStorage`, with a try/catch around every read and write (INT-06). It holds the scholar's code, points, lesson progress, and journal entries. The save code encodes the same data as text, so a scholar can restore it on another Chromebook. Start fresh clears it. Nothing else is stored.
-6. **Hosting:** static files only, on Vercel or Render. The school has approved both. Which one is not chosen yet.
+6. **Hosting:** static files only, on Vercel, with Render as the backup if the school filter blocks Vercel. The school has approved both. Vercel's preview link for each branch lets Jeff play a chapter before it reaches scholars.
 
 ## Repo layout (proposed)
 
@@ -39,11 +39,11 @@ Commands are npm scripts in `package.json` at the repo root. They work the same 
 
 - `npm run dev` serves `game/` on a local port with Vite (a dev server only; the built files are plain static files).
 - `npm test` runs the pytest checker tests, the Vitest tests, and the Playwright tests, and fails if any test fails.
-- `npm run build` copies the game, including the Pyodide files, to `dist/`, ready to deploy to Vercel or Render.
+- `npm run build` copies the game, including the Pyodide files, to `dist/`, ready to deploy.
 
 ## Testing
 
-- **Checker and error mapping (pytest):** correct and incorrect programs for each chapter, in-order matching, hard-coded output that must fail, the error table rows, and the timeout behavior of the worker.
+- **Checker and error mapping (pytest):** correct and incorrect programs for each chapter, in-order matching, any `input()` prompt wording passing, hard-coded output that must fail, the error table rows, and the timeout behavior of the worker.
 - **Game logic (Vitest):** the points table in INT-05, hint and solution unlocking, Try never counting as an attempt, the save code round trip, Start fresh, and the storage fallback when `localStorage` is blocked (INT-06).
 - **End to end (Playwright Test with the installed Google Chrome):** a full Chapter 1 run in a real browser, including an infinite loop that must stop within 5 seconds. It also checks that every network request goes to the game's own origin (INT-07), and covers keyboard-only play, contrast, and 200% zoom (INT-09). Playwright starts the local server itself, so `npm test` needs nothing else running.
 - **Device check (manual):** one full run on a school Chromebook on the school network, before classroom use. Start with nothing cached and time the load until the first lesson example can run (INT-01, INT-08).
@@ -70,6 +70,6 @@ Tests use no real scholar data. Any test that writes to storage clears it at the
 1. No build step for version 1, with Vite used only for the dev server.
 2. Plain JavaScript, not TypeScript, to keep the code readable for a teacher.
 3. Pytest for the checker, since the checker is Python, and Playwright for the browser tests.
-4. Vercel or Render for hosting. Both are approved; pick one.
+4. Vercel for hosting, pending the school network test, with Render as the backup. Check that Vercel's Hobby plan terms (personal, non-commercial use) cover a free classroom game.
 5. Get the Pyodide files from the `pyodide` npm package and copy them into `game/pyodide/` with a script, instead of committing about 10 to 20 MB of runtime files.
 6. Save code format: the saved progress as JSON with a format version, encoded as base64 text.
