@@ -1,6 +1,6 @@
 # Spec: Current, version 1
 
-Status: Draft v0.2, 2026-12-21. Decisions 1 to 6 and notes 14 and 15 were settled with Jeff on 2026-12-21 and are recorded in `docs/intent.md`. Serves INT-01 to INT-09 in `docs/intent.md`. The look and tone follow the `brand` skill (`.claude/skills/brand/SKILL.md`). The stack follows `docs/TECH_STACK.md`, with the changes listed in concern 16.
+Status: Draft v0.3, 2026-12-21. Decisions 1 to 6 and notes 14 and 15 were settled with Jeff on 2026-12-21 and are recorded in `docs/intent.md`. The plan review on 2026-12-21 changed R-20 and R-38, reworded the `too-much` Keeper line, added `int-blank`, and added draft hints and solutions for C1 and C2 (section 7). Serves INT-01 to INT-09 in `docs/intent.md`. The look and tone follow the `brand` skill (`.claude/skills/brand/SKILL.md`). The stack follows `docs/TECH_STACK.md`, with the changes listed in concern 16.
 
 ## Concerns
 
@@ -109,7 +109,7 @@ Each requirement names the success criterion it serves and how it is tested. "In
 | ID | Requirement | Serves | Tested by |
 | --- | --- | --- | --- |
 | R-19 | The hint button appears after the first Check that doesn't pass. Each click shows the next hint. No hint shows on its own. | INT-05 | Vitest, Playwright |
-| R-20 | The worked solution button appears after three Checks that don't pass. Viewing it marks the checkpoint Reviewed. The scholar still finishes with a passing Check. | INT-05 | Vitest |
+| R-20 | The worked solution button appears after three Checks that don't pass. Viewing it is recorded, and the checkpoint stays Open. The scholar still finishes with a passing Check, which marks the checkpoint Reviewed with 0 points. | INT-05 | Vitest |
 | R-21 | Points are awarded once per checkpoint, on its first passing Check, by the table in the intent. Later Checks, replays, refreshes, and restores never award them again. | INT-05 | Vitest |
 | R-22 | The header shows the total Pioneer Points. A "How points work" panel explains the table in scholar language. | Added | Playwright |
 | R-41 | A Check on code unchanged since the last Check that didn't pass shows the same result with a note, and doesn't count as a failed Check. Spaces at the end of a line and blank lines don't count as changes. | INT-05 | Vitest |
@@ -153,7 +153,7 @@ Each requirement names the success criterion it serves and how it is tested. "In
 | ID | Requirement | Serves | Tested by |
 | --- | --- | --- | --- |
 | R-37 | All scholar-facing text lives in data files (chapter files, `keeper.json`, `ui.json`), so it can be checked and edited without touching code. | INT-04, intent | Code review |
-| R-38 | Scholar-facing text has no exclamation marks and no "wrong" or "failed," sentences are 20 words or fewer, each block scores grade 7 or below on Flesch-Kincaid, and story text avoids a blocklist of violence, crime, and police words. You review for real people, businesses, and tone. | INT-04, intent | pytest text check, your review |
+| R-38 | Scholar-facing text has no exclamation marks and no "wrong" or "failed," and sentences are 20 words or fewer. With code and `{placeholders}` removed, each block of 10 words or more scores grade 7 or below on Flesch-Kincaid. Story text avoids a blocklist of violence, crime, and police words. You review for real people, businesses, and tone, and read the shorter text the grade check skips. | INT-04, intent | pytest text check, your review |
 | R-39 | Chapter 1 examples and solutions use only variables, `input`, `print`, `str`, `int`, and arithmetic. | Intent | pytest with Python's `ast` |
 
 ### 2.12 Release
@@ -284,12 +284,15 @@ The test sets and solutions ship to the browser, so a scholar with developer too
 | `name` | `NameError` | Python doesn't know the name {name} on line {line}. Check the spelling against the line where you made it. If {name} is meant to be text, put quotes around it. |
 | `text-math` | `TypeError` with `'str' and 'str'`, or "can't multiply sequence by non-int of type 'str'" | Line {line} does math with text. `input()` always gives text. Use `int()` to turn it into a number first. |
 | `mix` | `TypeError`: "can only concatenate str", or "unsupported operand" with `int` or `float` and `str` | Line {line} mixes text and a number. Use `str()` to turn a number into text, or `int()` to turn text into a number. |
+| `int-blank` | `ValueError`: "invalid literal for int()" with an empty or all-space value | On line {line}, `int()` got an empty answer. Check the Answers box for a blank line. Each answer needs its own line. |
 | `int-text` | `ValueError`: "invalid literal for int()" | On line {line}, `int()` got {value}. `int()` can only turn whole-number text, like "15", into a number. Check which answer this line reads. |
 | `zero` | `ZeroDivisionError` | Line {line} divides by zero. Python can't do that. Check which answer this line uses, and try a different number. |
-| `too-much` | Output limit reached | Your code printed more than 2,000 lines, so I stopped it. Look for a `print()` that runs over and over. |
+| `too-much` | Output limit reached (2,000 lines or 50,000 characters) | Your code printed a lot of text, so I stopped it. Look for a `print()` that runs over and over. |
 | `debug-first` | Anything else | Here is Python's message. Try Debug First: 1. Read the last line of the error. 2. Go to the line number it names. 3. Check what changed since the code last worked. |
 
 `text-math` goes past the intent's list. It covers `"3" * "4"`, which Chapter 1 scholars will hit often after `input()`.
+
+`int-blank` splits a case out of `int-text`, so a blank answer doesn't read as "`int()` got ''". Only Run and Try can hit it, from an empty line in the Answers box, since no Check set has a blank answer.
 
 ## 5. Design: progress
 
@@ -540,13 +543,61 @@ L3's "Try this" shows scholars a Keeper message on purpose, before any checkpoin
 | C2 | Post the jobs | Ask for a name, then a job. Print one line, like `Jordan is on wiring.` | `Jordan`, `wiring` gives `Jordan is on wiring.`<br>`Sam`, `the radio` gives `Sam is on the radio.`<br>`Ana`, `snacks` gives `Ana is on snacks.` |
 | C3 | Count the power | Ask how many rooms, then how many lights are in each room. Print the lights to check. Each light needs 2 batteries, so print the batteries needed too. | `3`, `4` gives `Lights to check: 12`, `Batteries needed: 24`<br>`5`, `2` gives `Lights to check: 10`, `Batteries needed: 20`<br>`1`, `6` gives `Lights to check: 6`, `Batteries needed: 12` |
 
-**Hints for C3** (the others follow the same pattern):
+**Hints and worked solutions.** Each checkpoint has three hints, from a nudge to a near-answer, and a worked solution with two notes. C1 and C2 were drafted after the plan review on 2026-12-21, following C3's pattern.
+
+**C1, Sign the crew in**
+
+Hints:
+
+1. Start by asking for the name with `input()`. Save the answer in a variable, like `name`.
+2. Your code needs two `print()` lines. The first one shows the name. The second one always shows `Status: ready`.
+3. A comma in `print()` puts one space between the parts. So `print("Crew member:", name)` shows `Crew member: Jordan`.
+
+Worked solution:
+
+```python
+name = input("Name: ")
+print("Crew member:", name)
+print("Status: ready")
+```
+
+Notes:
+
+1. Line 1 asks for the name and saves the answer in `name`.
+2. The comma in line 2 adds the space after the colon.
+
+**C2, Post the jobs**
+
+Hints:
+
+1. Use two `input()` lines. Save the name in one variable and the job in another.
+2. The line ends with a period, right after the job. A comma in `print()` would put a space before it.
+3. Use `+` to join text with no space added, like `print(name + " is on " + job + ".")`.
+
+Worked solution:
+
+```python
+name = input("Name: ")
+job = input("Job: ")
+print(name + " is on " + job + ".")
+```
+
+Notes:
+
+1. `+` joins text just as it is, so the spaces go inside the quotes.
+2. The period comes right after `job`, with no space before it.
+
+C2 is where scholars meet the space a comma adds. A line like `Jordan is on wiring .` gets the near-match pointer from R-13, aimed at the space before the period.
+
+**C3, Count the power**
+
+Hints:
 
 1. `input()` gives you text. Put `int()` around `input()` to get a number.
 2. Lights to check is the rooms times the lights in each room. Batteries needed is that number times 2.
 3. To print text and a number on one line, use a comma, like `print("Lights to check:", lights)`.
 
-**Worked solution for C3:**
+Worked solution:
 
 ```python
 rooms = int(input("How many rooms? "))
@@ -555,6 +606,11 @@ lights = rooms * per_room
 print("Lights to check:", lights)
 print("Batteries needed:", lights * 2)
 ```
+
+Notes:
+
+1. `int()` turns each answer into a number, so the math works.
+2. A comma in `print()` can show text and a number on one line.
 
 **Journal prompts:**
 
