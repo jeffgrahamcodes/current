@@ -1,6 +1,6 @@
 # Tech Stack: Current
 
-Status: Draft v0.2. Companion docs: intent.md (what the product must do), BRAND.md (look and feel), Current_Design.md (story and chapter map, not in the repo yet).
+Status: Draft v0.3. Updated 2026-12-21 with the changes in `docs/spec.md` concern 16 and the additions in `docs/plan.md`. Companion docs: intent.md (what the product must do), BRAND.md (look and feel), Current_Design.md (story and chapter map, not in the repo yet).
 
 Current is a browser-only game. There is no server, no database, and no accounts in version 1. The whole game runs in the scholar's browser, so it works on a school Chromebook with nothing to install.
 
@@ -20,32 +20,41 @@ game/
   index.html          page shell, styles, and Keeper panel
   js/                 app logic, editor, points, journal, storage, save code
   worker/             Pyodide worker and timeout handling
-  checker/            checker.py and chapter test sets (JSON)
-  chapters/           chapter content: lessons, hints, solutions, Keeper lines
-  pyodide/            Pyodide runtime files, copied in by a script, not committed
+  checker/            checker.py
+  chapters/           one JSON file per chapter: lessons, checkpoints, answer sets, hints, solutions, journal
+  text/               keeper.json (Keeper lines) and ui.json (labels and notes)
+  pyodide/            Pyodide runtime files, copied in by a script, not committed (in .gitignore)
 tests/
   checker/            pytest tests for checker.py and error mapping
+  content/            pytest tests for chapter data and the text rules
   js/                 Vitest tests for points, storage, save code, and hint logic
 e2e/                  Playwright end-to-end tests in Chrome
+scripts/              copy-pyodide.mjs, build.mjs, serve.mjs
 docs/                 intent.md, BRAND.md, STATUS.md, this file
 package.json          npm scripts and dev dependencies
+pyproject.toml        pytest and textstat as uv dev dependencies, no package code
+.python-version       3.12, the Python that Pyodide 0.26.4 runs
 ```
 
-Chapter content lives in data files, not in the page code, so Chapter 2 can be added without touching the game logic.
+Chapter content lives in data files, not in the page code, so Chapter 2 can be added without touching the game logic. Each chapter is one JSON file that holds its lessons, checkpoints, answer sets, and hints.
 
 ## Commands
 
 Commands are npm scripts in `package.json` at the repo root. They work the same on Mac, Linux, and Windows.
 
 - `npm run dev` serves `game/` on a local port with Vite (a dev server only; the built files are plain static files).
-- `npm test` runs the pytest checker tests, the Vitest tests, and the Playwright tests, and fails if any test fails.
-- `npm run build` copies the game, including the Pyodide files, to `dist/`, ready to deploy.
+- `npm test` runs the pytest checker tests through `uv run pytest`, then the Vitest tests, then the Playwright tests, and fails if any test fails. `npm run test:py`, `npm run test:js`, and `npm run test:e2e` run one runner each.
+- `npm run build` copies the game, including the Pyodide files, to `dist/`, ready to deploy, and prints a size report, raw and gzipped.
+- `npm run serve` serves `dist/` with the headers from `vercel.json` through `scripts/serve.mjs`. Vite's dev server doesn't send those headers, so Playwright tests the built game through this server.
+- `npm install` copies the Pyodide runtime from `node_modules/pyodide` into `game/pyodide/0.26.4/` (`scripts/copy-pyodide.mjs`).
+- Python tools run through uv, pinned to Python 3.12 in `.python-version` so pytest sees the same error messages as Pyodide 0.26.4. Dev dependencies are added with `uv add --dev`.
 
 ## Testing
 
-- **Checker and error mapping (pytest):** correct and incorrect programs for each chapter, in-order matching, any `input()` prompt wording passing, hard-coded output that must fail, the error table rows, and the timeout behavior of the worker.
+- **Checker and error mapping (pytest):** correct and incorrect programs for each chapter, in-order matching, any `input()` prompt wording passing, hard-coded output that must fail, and the error table rows. The timeout lives in JavaScript, so its test is in Playwright.
+- **Chapter content (pytest):** chapter file shape, answer sets, reference solutions, Unit 3 concepts only, and the text rules. The reading-level check uses `textstat` for Flesch-Kincaid.
 - **Game logic (Vitest):** the points table in INT-05, hint and solution unlocking, Try never counting as an attempt, the save code round trip, Start fresh, and the storage fallback when `localStorage` is blocked (INT-06).
-- **End to end (Playwright Test with the installed Google Chrome):** a full Chapter 1 run in a real browser, including an infinite loop that must stop within 5 seconds. It also checks that every network request goes to the game's own origin (INT-07), and covers keyboard-only play, contrast, and 200% zoom (INT-09). Playwright starts the local server itself, so `npm test` needs nothing else running.
+- **End to end (Playwright Test with the installed Google Chrome):** a full Chapter 1 run in a real browser against `dist/` served with the real headers, including an infinite loop that must stop within 5 seconds and the worker timeout. It also checks that every network request goes to the game's own origin (INT-07), and covers keyboard-only play, contrast, and 200% zoom (INT-09). Playwright starts the local server itself, so `npm test` needs nothing else running.
 - **Device check (manual):** one full run on a school Chromebook on the school network, before classroom use. Start with nothing cached and time the load until the first lesson example can run (INT-01, INT-08).
 
 Tests use no real scholar data. Any test that writes to storage clears it at the start and end.

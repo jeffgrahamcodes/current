@@ -1,0 +1,247 @@
+[
+  {
+    "id": "indent-first-line",
+    "rule": "indent",
+    "code": [
+      "  print(\"The doors are open.\")"
+    ],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "indent-second-line",
+    "rule": "indent",
+    "code": [
+      "name = \"Jordan\"",
+      "    print(name)"
+    ],
+    "answers": [],
+    "line": 2
+  },
+  {
+    "id": "quote-one-line",
+    "rule": "quote",
+    "code": [
+      "print(\"The doors are open.)"
+    ],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "quote-triple",
+    "rule": "quote",
+    "code": [
+      "print(\"\"\"The doors are open.)"
+    ],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "paren-never-closed",
+    "rule": "paren",
+    "code": [
+      "name = input(\"Name: \")",
+      "print(\"Crew member:\", name"
+    ],
+    "answers": [
+      "Jordan"
+    ],
+    "line": 2
+  },
+  {
+    "id": "paren-unmatched",
+    "rule": "paren",
+    "code": [
+      "print(\"Status: ready\"))"
+    ],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "syntax-missing-comma",
+    "rule": "syntax",
+    "code": [
+      "name = input(\"Name: \")",
+      "print(\"Crew member:\" name)"
+    ],
+    "answers": [
+      "Jordan"
+    ],
+    "line": 2
+  },
+  {
+    "id": "name-typo",
+    "rule": "name",
+    "code": [
+      "name = input(\"Name: \")",
+      "print(\"Crew member:\", nme)"
+    ],
+    "answers": [
+      "Jordan"
+    ],
+    "line": 2,
+    "detail": {
+      "name": "nme"
+    },
+    "text_contains": "Did you mean: 'name'?"
+  },
+  {
+    "id": "name-missing-quotes",
+    "rule": "name",
+    "code": [
+      "print(Jordan)"
+    ],
+    "answers": [],
+    "line": 1,
+    "detail": {
+      "name": "Jordan"
+    }
+  },
+  {
+    "id": "text-math-multiply",
+    "rule": "text-math",
+    "code": [
+      "rooms = input(\"How many rooms? \")",
+      "per_room = input(\"Lights in each room? \")",
+      "print(rooms * per_room)"
+    ],
+    "answers": [
+      "3",
+      "4"
+    ],
+    "line": 3
+  },
+  {
+    "id": "text-math-subtract",
+    "rule": "text-math",
+    "code": [
+      "print(\"3\" - \"1\")"
+    ],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "mix-text-plus-number",
+    "rule": "mix",
+    "code": [
+      "print(\"Age: \" + 5)"
+    ],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "mix-number-plus-text",
+    "rule": "mix",
+    "code": [
+      "print(5 + \"a\")"
+    ],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "int-blank-empty",
+    "rule": "int-blank",
+    "code": [
+      "rooms = int(input(\"How many rooms? \"))"
+    ],
+    "answers": [
+      ""
+    ],
+    "line": 1
+  },
+  {
+    "id": "int-blank-space",
+    "rule": "int-blank",
+    "code": [
+      "rooms = int(input(\"How many rooms? \"))"
+    ],
+    "answers": [
+      " "
+    ],
+    "line": 1
+  },
+  {
+    "id": "int-text",
+    "rule": "int-text",
+    "code": [
+      "rooms = int(input(\"How many rooms? \"))"
+    ],
+    "answers": [
+      "ten"
+    ],
+    "line": 1,
+    "detail": {
+      "value": "'ten'"
+    }
+  },
+  {
+    "id": "zero",
+    "rule": "zero",
+    "code": [
+      "rooms = int(input(\"How many rooms? \"))",
+      "print(\"Lights in each room:\", 12 / rooms)"
+    ],
+    "answers": [
+      "0"
+    ],
+    "line": 2
+  },
+  {
+    "id": "eof-try",
+    "rule": "eof-try",
+    "code": [
+      "name = input(\"Name: \")",
+      "job = input(\"Job: \")",
+      "print(name + \" is on \" + job + \".\")"
+    ],
+    "answers": [
+      "Jordan"
+    ],
+    "line": 2
+  },
+  {
+    "id": "eof-check",
+    "rule": "eof-check",
+    "mode": "check",
+    "code": [
+      "name = input(\"Name: \")",
+      "job = input(\"Job: \")",
+      "print(name + \" is on \" + job + \".\")"
+    ],
+    "sets": [
+      {
+        "answers": [
+          "Jordan"
+        ],
+        "expected": [
+          "Jordan is on wiring."
+        ]
+      }
+    ],
+    "line": 2,
+    "detail": {
+      "count": 1
+    }
+  },
+  {
+    "id": "too-much",
+    "rule": "too-much",
+    "code": [
+      "while True:",
+      "    print(\"x\")"
+    ],
+    "answers": [],
+    "line": 2
+  },
+  {
+    "id": "debug-first-attribute",
+    "rule": "debug-first",
+    "code": [
+      "name = \"Jordan\"",
+      "print(name.shout())"
+    ],
+    "answers": [],
+    "line": 2,
+    "text": "AttributeError: 'str' object has no attribute 'shout'"
+  }
+]

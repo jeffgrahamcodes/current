@@ -1,0 +1,31 @@
+// Playwright runs in the installed Google Chrome against the built game in dist/,
+// served by scripts/serve.mjs with the real headers from vercel.json.
+// Set BASE_URL to run the same tests against a deployed preview instead.
+import { defineConfig } from "@playwright/test";
+
+const port = 4173;
+const external = process.env.BASE_URL;
+
+export default defineConfig({
+  testDir: "e2e",
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  reporter: "list",
+  use: {
+    baseURL: external ?? `http://127.0.0.1:${port}`,
+    channel: "chrome",
+    trace: "retain-on-failure",
+  },
+  webServer: external
+    ? undefined
+    : {
+        command: "npm run build && node scripts/serve.mjs",
+        url: `http://127.0.0.1:${port}/pyodide/0.26.4/pyodide-lock.json`,
+        reuseExistingServer: false,
+        timeout: 120_000,
+        stdout: "ignore",
+      },
+});

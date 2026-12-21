@@ -1,0 +1,150 @@
+// Checkpoints: Try, Check, hints, the worked solution, and points (INT-03, INT-05).
+import { expect, test } from "./fixtures.js";
+import { SOLUTIONS, answersBox, keeperBox, openCheckpoint, outputPanel, pointsChip, resultBox, stepRow, writeCode } from "./helpers.js";
+
+const NOT_QUITE = ['name = input("Name: ")', 'print("Crew member:" + name)', 'print("Status: ready")'];
+
+async function check(page) {
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeEnabled();
+}
+
+test.beforeEach(async ({ page }) => {
+  await openCheckpoint(page, 1);
+});
+
+test("twenty Trys show no hint button and change no points (R-10, R-19)", async ({ page }) => {
+  await writeCode(page, NOT_QUITE);
+  for (let i = 0; i < 20; i++) {
+    await page.getByRole("button", { name: "Try", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Try", exact: true })).toBeEnabled();
+  }
+  await expect(outputPanel(page)).toContainText("Crew member:Jordan");
+  await expect(page.getByRole("button", { name: /Show a hint/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /worked solution/ })).toHaveCount(0);
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 0");
+  await expect(page.getByText("From Try. Try never counts as a Check.")).toBeVisible();
+});
+
+test("no hint shows before a Check, and after a Check that doesn't pass each click shows one more (R-19)", async ({ page }) => {
+  await expect(page.getByText("Hints show up here if a Check doesn't pass.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Show a hint/ })).toHaveCount(0);
+  await expect(page.getByRole("listitem").filter({ hasText: /^Hint 1/ })).toHaveCount(0);
+
+  await writeCode(page, NOT_QUITE);
+  await check(page);
+  await expect(page.getByRole("listitem").filter({ hasText: /^Hint 1/ })).toHaveCount(0);
+
+  for (let n = 1; n <= 3; n++) {
+    await page.getByRole("button", { name: `Show a hint (${n} of 3)` }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: /^Hint \d/ })).toHaveCount(n);
+  }
+  await expect(page.getByRole("button", { name: /Show a hint/ })).toHaveCount(0);
+  await expect(page.getByText("A comma in print() puts one space between the parts.", { exact: false })).toBeVisible();
+});
+
+test("a Check that doesn't pass shows the answers, the expected lines, the scholar's lines, the missing line, and the near match (R-13)", async ({ page }) => {
+  await writeCode(page, NOT_QUITE);
+  await check(page);
+  const result = resultBox(page);
+  await expect(result.getByRole("heading", { name: "Not yet" })).toBeVisible();
+  await expect(result).toContainText("Answer set 1 of 3 didn't match.");
+  await expect(result.getByRole("list", { name: "Answers it used" })).toHaveText("Jordan");
+  await expect(result.getByRole("list", { name: "Lines the Check looks for" }).getByRole("listitem")).toHaveText(["Crew member: Jordan", "Status: ready"]);
+  await expect(result.getByRole("list", { name: "Lines your code printed" }).getByRole("listitem")).toHaveText(["Crew member:Jordan", "Status: ready"]);
+  await expect(result).toContainText("First line it couldn't find:");
+  await expect(result.locator(".missing")).toHaveText("Crew member: Jordan");
+  await expect(result.locator(".near")).toContainText("Crew member:Jordan");
+  expect(await result.locator(".near .caret").textContent()).toBe(" ".repeat(12) + "^");
+  await expect(outputPanel(page)).toHaveText("Name: Jordan\nCrew member:Jordan\nStatus: ready");
+  await expect(page.getByText("From Check, answer set 1 of 3.")).toBeVisible();
+});
+
+test("a Check that hits an error lets Keeper explain it (R-13)", async ({ page }) => {
+  await writeCode(page, ['name = input("Name: ")', 'print("Crew member:", nme)']);
+  await check(page);
+  await expect(resultBox(page)).toContainText("stopped with an error");
+  await expect(keeperBox(page)).toContainText("Python doesn't know the name nme on line 2.");
+});
+
+test("checking unchanged code shows the same result with a note, and the count doesn't change (R-41)", async ({ page }) => {
+  await writeCode(page, NOT_QUITE);
+  await check(page);
+  await expect(resultBox(page)).not.toContainText("doesn't count again");
+  await editor_append_blank_lines(page);
+  for (let i = 0; i < 3; i++) {
+    await check(page);
+    await expect(resultBox(page)).toContainText("This code is the same as your last Check, so this Check doesn't count again.");
+    await expect(resultBox(page)).toContainText("Answer set 1 of 3 didn't match.");
+  }
+  await expect(page.getByRole("button", { name: /worked solution/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show a hint (1 of 3)" })).toBeVisible();
+});
+
+async function editor_append_blank_lines(page) {
+  await writeCode(page, [...NOT_QUITE.map((line) => line + "   "), "", ""]);
+}
+
+test("after three Checks that don't pass, the worked solution opens with a warning, and a passing Check marks it Reviewed (R-20, R-15)", async ({ page }) => {
+  for (const line of ['print("one")', 'print("two")', 'print("three")']) {
+    await writeCode(page, [line]);
+    await check(page);
+  }
+  const open = page.getByRole("button", { name: "See the worked solution" });
+  await expect(open).toBeVisible();
+
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: "Open the worked solution?" });
+  await expect(dialog).toContainText(
+    "If you open the worked solution, this checkpoint is marked Reviewed and earns 0 Pioneer Points. You still finish it with a Check.",
+  );
+  await dialog.getByRole("button", { name: "Keep working" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("region", { name: "Worked solution" })).toHaveCount(0);
+
+  await open.click();
+  await page.getByRole("dialog", { name: "Open the worked solution?" }).getByRole("button", { name: "Open the solution" }).click();
+  const solution = page.getByRole("region", { name: "Worked solution" });
+  await expect(solution).toContainText('print("Crew member:", name)');
+  await expect(solution.locator("textarea, [contenteditable='true']")).toHaveCount(0);
+  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText("Open");
+
+  await writeCode(page, SOLUTIONS.c1);
+  await check(page);
+  await expect(resultBox(page).getByRole("heading", { name: "Check passed" })).toBeVisible();
+  await expect(resultBox(page)).toContainText("This checkpoint is marked Reviewed. It earns 0 Pioneer Points.");
+  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText("Reviewed, 0 points");
+  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 2" })).toContainText("Open");
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 0");
+});
+
+test("the header total matches the points table, and How points work explains it (R-22, R-21)", async ({ page }) => {
+  await writeCode(page, SOLUTIONS.c1);
+  await check(page);
+  await expect(resultBox(page)).toContainText("You earned 10 Pioneer Points.");
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 10");
+
+  // Checking again after passing never adds points.
+  await check(page);
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 10");
+
+  await resultBox(page).getByRole("button", { name: "Go to the next step" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Checkpoint 2: Post the jobs");
+  await writeCode(page, ['name = input("Name: ")', 'job = input("Job: ")', 'print(name, "is on", job, ".")']);
+  await answersBox(page).fill("Jordan\nwiring");
+  await check(page);
+  await writeCode(page, SOLUTIONS.c2);
+  await check(page);
+  await expect(resultBox(page)).toContainText("You earned 7 Pioneer Points.");
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 17");
+
+  await page.getByRole("button", { name: "How points work" }).click();
+  const dialog = page.getByRole("dialog", { name: "How points work" });
+  await expect(dialog).toContainText("Pass on your first Check: 10 points.");
+  await expect(dialog).toContainText("Pass on a later Check: 5 points.");
+  await expect(dialog).toContainText("2 more points");
+  await expect(dialog).toContainText("0 points");
+  await expect(dialog).toContainText("Try is free practice. It never counts as a Check.");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

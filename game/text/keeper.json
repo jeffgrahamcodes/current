@@ -1,0 +1,27 @@
+{
+  "lines": {
+    "timeout": "I stopped your code after about 5 seconds. Code that runs this long often has a loop that never ends. Look for a loop and check how it stops.",
+    "eof-try": "Your code asked for more answers than the Answers box has. Count your `input()` calls. Then add one answer for each, one per line.",
+    "eof-check": {
+      "one": "Your code asked for more answers than this Check gives. This task reads 1 answer. Count your `input()` calls.",
+      "other": "Your code asked for more answers than this Check gives. This task reads {count} answers. Count your `input()` calls."
+    },
+    "indent": "Line {line} starts with a space. Spaces at the start of a line mean something in Python. Delete them for now.",
+    "quote": "Line {line} has a quote that never closes. Text needs a quote at the start and at the end.",
+    "paren": "Line {line} has a parenthesis without a partner. Every `(` needs a `)` to close it.",
+    "syntax": "Python can't read line {line}. Look there, and on the line above, for a missing quote, parenthesis, or comma.",
+    "name": "Python doesn't know the name {name} on line {line}. Check the spelling against the line where you made it. If {name} is meant to be text, put quotes around it.",
+    "text-math": "Line {line} does math with text. `input()` always gives text. Use `int()` to turn it into a number first.",
+    "mix": "Line {line} mixes text and a number. Use `str()` to turn a number into text, or `int()` to turn text into a number.",
+    "int-blank": "On line {line}, `int()` got an empty answer. Check the Answers box for a blank line. Each answer needs its own line.",
+    "int-text": "On line {line}, `int()` got {value}. `int()` can only turn whole-number text, like \"15\", into a number. Check which answer this line reads.",
+    "zero": "Line {line} divides by zero. Python can't do that. Check which answer this line uses, and try a different number.",
+    "too-much": "Your code printed a lot of text, so I stopped it. Look for a `print()` that runs over and over.",
+    "debug-first": "Here is Python's message. Try Debug First:"
+  },
+  "debug_first_steps": [
+    "Read the last line of the error.",
+    "Go to the line number it names.",
+    "Check what changed since the code last worked."
+  ]
+}

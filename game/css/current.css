@@ -1,0 +1,707 @@
+/* Current: DPA brand tokens and mockup A's layout ("The route").
+   Colors live only in the palette below, so a fix to a brand hex value is a one-place
+   change. Every pairing used here is in the brand skill's checked table. */
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Palette (brand skill). The hex values are estimates to check against the DPA brand file. */
+  --green: #377421;
+  --gold: #FFD966;
+  --navy: #243247;
+  --grey: #D9D9D9;
+  --white: #FFFFFF;
+  --light-page: #F4F4F4;
+  --dark-panel: #2E3E57;
+
+  --sans: Arial, Arimo, "Liberation Sans", Helvetica, sans-serif;
+  --mono: "JetBrains Mono", Cousine, monospace;
+
+  /* Light mode */
+  color-scheme: light;
+  --page: var(--light-page);
+  --panel: var(--white);
+  --ink: var(--navy);
+  --panel-edge: var(--grey);
+  --field-edge: var(--navy);
+  --primary: var(--green);
+  --on-primary: var(--white);
+  --primary-edge: var(--green);
+  --link: var(--green);
+  --focus: var(--navy);
+  --terminal: var(--navy);
+  --on-terminal: var(--white);
+  --terminal-edge: var(--navy);
+  --editor: var(--white);
+  --gutter: var(--light-page);
+  --code-bg: var(--light-page);
+  --keeper: var(--grey);
+  --keeper-edge: var(--grey);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: var(--navy);
+  --panel: var(--dark-panel);
+  --ink: var(--white);
+  --panel-edge: var(--dark-panel);
+  --field-edge: var(--grey);
+  --primary-edge: var(--grey);
+  --link: var(--gold);
+  --focus: var(--gold);
+  --terminal-edge: var(--grey);
+  --editor: var(--navy);
+  --gutter: var(--dark-panel);
+  --code-bg: var(--navy);
+  --keeper: var(--dark-panel);
+  --keeper-edge: var(--grey);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.25;
+}
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.125rem; }
+h3 { font-size: 1.125rem; }
+h4 { font-size: 1rem; }
+p { margin: 0; }
+ul,
+ol {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+code {
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Headings and hints that get focus from the page, not from Tab, need no ring. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.note {
+  font-size: 0.875rem;
+}
+
+/* Buttons: at least 44px tall, 4px corners. A disabled button stays readable and says why. */
+.btn {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: bold;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.btn-primary {
+  padding: 0 1.75rem;
+  border-color: var(--primary-edge);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn[aria-disabled="true"] {
+  border-color: var(--field-edge);
+  background: var(--grey);
+  color: var(--navy);
+  cursor: not-allowed;
+}
+.btn-large {
+  min-height: 3.5rem;
+  font-size: 1.125rem;
+}
+.btn-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Storage note (R-28): a gold band with navy text. */
+.storage-note {
+  padding: 0.75rem 1.5rem;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: bold;
+}
+
+/* Start screen: always a white panel, so the DPA wordmark sits on white in both modes. */
+.start {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+}
+.start-panel {
+  --panel: var(--white);
+  --ink: var(--navy);
+  --field-edge: var(--navy);
+  --primary-edge: var(--green);
+  --link: var(--green);
+  --focus: var(--navy);
+  --code-bg: var(--light-page);
+  width: 100%;
+  max-width: 40rem;
+  color: var(--ink);
+}
+.product-name {
+  color: var(--green);
+  font-size: 2.5rem;
+}
+.tagline {
+  font-style: italic;
+}
+.saved {
+  font-weight: bold;
+}
+.wordmark-placeholder {
+  align-self: flex-start;
+  padding: 0.75rem 1rem;
+  border: 2px dashed var(--navy);
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+/* Header: the main banner. The green block's angled edge is the page's one angled element. */
+.bar {
+  --focus: var(--gold);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  min-height: 4rem;
+  background: var(--navy);
+  color: var(--white);
+}
+.product {
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem 0 1.5rem;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+.banner {
+  display: flex;
+  align-items: center;
+  padding: 0 3rem 0 1.25rem;
+  background: var(--green);
+  color: var(--white);
+  font-size: 1.125rem;
+  font-weight: bold;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.75rem) 100%, 0 100%);
+}
+.bar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  padding: 0.625rem 1.5rem;
+}
+.points {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 4px;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: bold;
+}
+.points-num {
+  font-family: var(--mono);
+  font-size: 1.125rem;
+}
+.btn-bar {
+  padding: 0 1rem;
+  border-color: var(--grey);
+  background: transparent;
+  color: var(--white);
+}
+
+/* The route: one stop per step, joined by a line, solid up to the current step and dashed after. */
+.route {
+  padding: 1.25rem 1.5rem;
+}
+.route ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stop {
+  position: relative;
+  display: flex;
+}
+.stop + .stop::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 1.5rem;
+  border-top: 2px solid var(--ink);
+}
+.stop.is-ahead::before {
+  border-top-style: dashed;
+}
+.stop-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 4.25rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+div.stop-card {
+  cursor: default;
+}
+.stop-name {
+  font-weight: bold;
+}
+.stop-state {
+  font-size: 0.875rem;
+}
+.is-earned .stop-card {
+  border-color: var(--primary-edge);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.is-reviewed .stop-card {
+  background: var(--grey);
+  color: var(--navy);
+}
+.is-current .stop-card {
+  border: 3px solid var(--navy);
+  background: var(--gold);
+  color: var(--navy);
+}
+.is-locked .stop-card {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* Two columns: the task and hints on the left, the code on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-areas:
+    "task work"
+    "hints work";
+  /* The code column is taller, so the spare height goes under the hints, not between the panels. */
+  grid-template-rows: auto 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  padding: 0 1.5rem 1.5rem;
+}
+.layout-lesson {
+  grid-template-areas: "task work";
+}
+.layout-single {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 1.5rem;
+}
+.task { grid-area: task; }
+.work { grid-area: work; }
+.hints { grid-area: hints; }
+
+.panel {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.story {
+  padding: 1rem;
+  border-radius: 6px;
+  background: var(--page);
+}
+
+.terminal {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--terminal-edge);
+  border-radius: 6px;
+  background: var(--terminal);
+  color: var(--on-terminal);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  white-space: pre;
+  overflow-x: auto;
+}
+.terminal .answer {
+  color: var(--gold);
+}
+.output {
+  min-height: 3rem;
+}
+
+/* Fields and the code editor. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.field-label {
+  font-weight: bold;
+}
+.file-name {
+  font-family: var(--mono);
+  font-weight: bold;
+}
+.editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--field-edge);
+  border-radius: 4px;
+  background: var(--editor);
+}
+.editor:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.gutter {
+  padding: 0.5rem 0.625rem;
+  background: var(--gutter);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-align: right;
+  user-select: none;
+}
+.gutter span {
+  display: block;
+}
+textarea {
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 4px;
+  background: var(--editor);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+textarea.code {
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: hidden;
+  resize: none;
+}
+.editor textarea.code:focus-visible {
+  outline: none;
+}
+textarea.code.answers {
+  border: 1px solid var(--field-edge);
+  border-radius: 4px;
+  background: var(--editor);
+  overflow-y: auto;
+  resize: vertical;
+}
+#save-code-box,
+#summary-box {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.next-row {
+  justify-content: flex-end;
+}
+.out-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* The Check result (R-13). No red: a heading in words says what happened. */
+.result {
+  padding: 1rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 6px;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+}
+.lines li {
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  background: var(--code-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lines .none {
+  background: transparent;
+  font-family: var(--sans);
+}
+.missing {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.near-label {
+  font-size: 0.875rem;
+  font-weight: bold;
+}
+.near-line .caret {
+  color: var(--gold);
+  font-weight: bold;
+}
+
+/* Keeper: the crew's voice, with Python's own error line in small code text. */
+.keeper {
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--keeper-edge);
+  border-radius: 6px;
+  background: var(--keeper);
+  color: var(--ink);
+}
+.keeper-label {
+  align-self: flex-start;
+  padding: 0.125rem 0.625rem;
+  border-radius: 4px;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: bold;
+}
+.keeper .where {
+  font-size: 0.875rem;
+}
+.keeper .raw {
+  display: block;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Hints and the worked solution. */
+.hint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.hint-list li {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 6px;
+}
+.solution {
+  padding: 1rem;
+  border: 1px dashed var(--field-edge);
+  border-radius: 6px;
+}
+
+/* Journal and chapter complete. */
+.journal-box {
+  min-height: 6rem;
+  resize: vertical;
+}
+.complete-points {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+/* Dialogs. */
+.dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1.5rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  overflow: auto;
+}
+.dialog::backdrop {
+  background: rgb(36 50 71 / 0.7);
+}
+.dialog h2 {
+  font-size: 1.375rem;
+}
+.menu .btn {
+  width: 100%;
+  text-align: left;
+}
+.points-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.dialog-message:empty {
+  display: none;
+}
+.dialog-message {
+  font-weight: bold;
+}
+
+/* The note after Copy my progress. */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--grey);
+  border-radius: 6px;
+  background: var(--navy);
+  color: var(--white);
+  font-weight: bold;
+  transform: translateX(-50%);
+}
+.toast:empty {
+  display: none;
+}
+
+/* At 900 CSS pixels or less (a 1366 screen at 150% zoom or more): one column. */
+@media (max-width: 56.25rem) {
+  .banner-long {
+    display: none;
+  }
+  .bar-end {
+    width: 100%;
+    margin-left: 0;
+  }
+  .product,
+  .banner {
+    min-height: 3.5rem;
+  }
+  .route {
+    padding: 1rem;
+  }
+  .route ol {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.75rem;
+  }
+  .stop + .stop::before {
+    display: none;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "task"
+      "work"
+      "hints";
+    padding: 0 1rem 1rem;
+  }
+  .layout-lesson {
+    grid-template-areas:
+      "task"
+      "work";
+  }
+  .layout-single {
+    padding: 0 1rem 1rem;
+  }
+  .panel {
+    padding: 1rem;
+  }
+  .start {
+    padding: 1.5rem 1rem;
+  }
+}

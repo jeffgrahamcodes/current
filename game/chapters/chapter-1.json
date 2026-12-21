@@ -1,0 +1,309 @@
+{
+  "id": "ch1",
+  "number": 1,
+  "title": "Open the Doors",
+  "unit": "Unit 3",
+  "intro": [
+    "A storm knocked out the power on your block last night. The neighborhood tech center is dark, and people are waiting outside.",
+    "The crew has a backup battery and one old laptop. Keeper, the voice of the crew, will help you. Your first job is to open the doors."
+  ],
+  "steps": [
+    {
+      "id": "l1",
+      "kind": "lesson",
+      "title": "Say it with print",
+      "body": [
+        "`print()` shows a line of text.",
+        "A variable is a name that holds a value."
+      ],
+      "example": {
+        "code": [
+          "place = \"the tech center\"",
+          "print(\"The crew is at\", place)"
+        ],
+        "answers": []
+      },
+      "try_this": "Change `place` to your own words. Run it again."
+    },
+    {
+      "id": "l2",
+      "kind": "lesson",
+      "title": "Ask with input",
+      "body": [
+        "`input()` asks a question and waits for an answer.",
+        "The answer is always text."
+      ],
+      "example": {
+        "code": [
+          "name = input(\"What is your name? \")",
+          "print(\"Welcome to the crew,\", name)"
+        ],
+        "answers": [
+          "Jordan"
+        ]
+      },
+      "try_this": "Change the answer in the Answers box. Run it again."
+    },
+    {
+      "id": "l3",
+      "kind": "lesson",
+      "title": "Text and numbers",
+      "body": [
+        "`int()` turns text into a number. `str()` turns a number into text.",
+        "Math works on numbers."
+      ],
+      "example": {
+        "code": [
+          "rooms = int(input(\"How many rooms? \"))",
+          "lights = rooms * 4",
+          "print(\"Lights to check: \" + str(lights))"
+        ],
+        "answers": [
+          "3"
+        ]
+      },
+      "try_this": "Take out `str(` and its `)`. Run it, and read what Keeper says. Then put it back."
+    },
+    {
+      "id": "c1",
+      "kind": "checkpoint",
+      "title": "Sign the crew in",
+      "task": [
+        "Ask for a crew member's name. Print `Crew member:` and the name. Then print `Status: ready`.",
+        "Your lines should look like the example run."
+      ],
+      "starter": {
+        "code": [],
+        "answers": [
+          "Jordan"
+        ]
+      },
+      "example_run": [
+        {
+          "prompt": "Name: ",
+          "answer": "Jordan"
+        },
+        {
+          "out": "Crew member: Jordan"
+        },
+        {
+          "out": "Status: ready"
+        }
+      ],
+      "sets": [
+        {
+          "answers": [
+            "Jordan"
+          ],
+          "expected": [
+            "Crew member: Jordan",
+            "Status: ready"
+          ]
+        },
+        {
+          "answers": [
+            "Sam Lee"
+          ],
+          "expected": [
+            "Crew member: Sam Lee",
+            "Status: ready"
+          ]
+        },
+        {
+          "answers": [
+            "Ana"
+          ],
+          "expected": [
+            "Crew member: Ana",
+            "Status: ready"
+          ]
+        }
+      ],
+      "hints": [
+        "Start by asking for the name with `input()`. Save the answer in a variable, like `name`.",
+        "Your code needs two `print()` lines. The first one shows the name. The second one always shows `Status: ready`.",
+        "A comma in `print()` puts one space between the parts. So `print(\"Crew member:\", name)` shows `Crew member: Jordan`."
+      ],
+      "solution": {
+        "code": [
+          "name = input(\"Name: \")",
+          "print(\"Crew member:\", name)",
+          "print(\"Status: ready\")"
+        ],
+        "notes": [
+          "Line 1 asks for the name and saves the answer in `name`.",
+          "The comma in line 2 adds the space after the colon."
+        ]
+      }
+    },
+    {
+      "id": "c2",
+      "kind": "checkpoint",
+      "title": "Post the jobs",
+      "task": [
+        "Ask for a name, then a job. Print one line, like `Jordan is on wiring.`",
+        "Your lines should look like the example run."
+      ],
+      "starter": {
+        "code": [],
+        "answers": [
+          "Jordan",
+          "wiring"
+        ]
+      },
+      "example_run": [
+        {
+          "prompt": "Name: ",
+          "answer": "Jordan"
+        },
+        {
+          "prompt": "Job: ",
+          "answer": "wiring"
+        },
+        {
+          "out": "Jordan is on wiring."
+        }
+      ],
+      "sets": [
+        {
+          "answers": [
+            "Jordan",
+            "wiring"
+          ],
+          "expected": [
+            "Jordan is on wiring."
+          ]
+        },
+        {
+          "answers": [
+            "Sam",
+            "the radio"
+          ],
+          "expected": [
+            "Sam is on the radio."
+          ]
+        },
+        {
+          "answers": [
+            "Ana",
+            "snacks"
+          ],
+          "expected": [
+            "Ana is on snacks."
+          ]
+        }
+      ],
+      "hints": [
+        "Use two `input()` lines. Save the name in one variable and the job in another.",
+        "The line ends with a period, right after the job. A comma in `print()` would put a space before it.",
+        "Use `+` to join text with no space added, like `print(name + \" is on \" + job + \".\")`."
+      ],
+      "solution": {
+        "code": [
+          "name = input(\"Name: \")",
+          "job = input(\"Job: \")",
+          "print(name + \" is on \" + job + \".\")"
+        ],
+        "notes": [
+          "`+` joins text just as it is, so the spaces go inside the quotes.",
+          "The period comes right after `job`, with no space before it."
+        ]
+      }
+    },
+    {
+      "id": "c3",
+      "kind": "checkpoint",
+      "title": "Count the power",
+      "task": [
+        "Ask how many rooms there are. Then ask how many lights are in each room. Print the lights to check.",
+        "Each light needs 2 batteries. Print the batteries needed too. Your lines should look like the example run."
+      ],
+      "starter": {
+        "code": [],
+        "answers": [
+          "3",
+          "4"
+        ]
+      },
+      "example_run": [
+        {
+          "prompt": "How many rooms? ",
+          "answer": "3"
+        },
+        {
+          "prompt": "Lights in each room? ",
+          "answer": "4"
+        },
+        {
+          "out": "Lights to check: 12"
+        },
+        {
+          "out": "Batteries needed: 24"
+        }
+      ],
+      "sets": [
+        {
+          "answers": [
+            "3",
+            "4"
+          ],
+          "expected": [
+            "Lights to check: 12",
+            "Batteries needed: 24"
+          ]
+        },
+        {
+          "answers": [
+            "5",
+            "2"
+          ],
+          "expected": [
+            "Lights to check: 10",
+            "Batteries needed: 20"
+          ]
+        },
+        {
+          "answers": [
+            "1",
+            "6"
+          ],
+          "expected": [
+            "Lights to check: 6",
+            "Batteries needed: 12"
+          ]
+        }
+      ],
+      "hints": [
+        "`input()` gives you text. Put `int()` around `input()` to get a number.",
+        "Lights to check is the rooms times the lights in each room. Batteries needed is that number times 2.",
+        "To print text and a number on one line, use a comma, like `print(\"Lights to check:\", lights)`."
+      ],
+      "solution": {
+        "code": [
+          "rooms = int(input(\"How many rooms? \"))",
+          "per_room = int(input(\"Lights in each room? \"))",
+          "lights = rooms * per_room",
+          "print(\"Lights to check:\", lights)",
+          "print(\"Batteries needed:\", lights * 2)"
+        ],
+        "notes": [
+          "`int()` turns each answer into a number, so the math works.",
+          "A comma in `print()` can show text and a number on one line."
+        ]
+      }
+    }
+  ],
+  "journal": [
+    {
+      "id": "j1",
+      "prompt": "Think about a time today when your code didn't do what you wanted. What did you try first?"
+    },
+    {
+      "id": "j2",
+      "prompt": "What did you already know that helped you today?"
+    }
+  ],
+  "outro": [
+    "The doors are open, and the crew knows what to fix next. Next time, you head out on the bus route."
+  ]
+}
