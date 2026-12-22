@@ -237,10 +237,10 @@ tests/
   content/               pytest: chapter data, Unit 3 only, text rules, blocklist.txt
   fixtures/              error-programs.json, shared by pytest and the Pyodide parity test
   js/                    Vitest: engine, progress, keeper, storage, save code, summary, parity
-  hooks/                 Vitest: the Claude Code hooks
+  hooks/                 Vitest: the Claude Code hooks and the subagents' settings
 e2e/                     Playwright, with shared guards in fixtures.js
 scripts/                 copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs, check.mjs, steps.mjs
-  claude-hooks/          check-on-stop.mjs and protect-env.mjs, the Claude Code hooks
+  claude-hooks/          the Claude Code hooks: check-on-stop, protect-env, readonly-reviewer, browser-output, browser-tools
 docs/
   spec.md                this file
   changes/<branch>/      intent.md and plan.md for each change
@@ -256,7 +256,8 @@ tsconfig.json            tsc settings for game/js
 .gitleaks-worktree.toml  gitleaks rules for the working tree, with the git-ignored .env allowed
 vitest.config.js         Vitest, with the coverage scope and its 80% thresholds
 lefthook.yml             the git pre-commit hook: format, lint rules, types, and gitleaks
-.claude/settings.json    Claude Code hooks: check:quick when Claude stops, and no edits to .env files
+.claude/settings.json    Claude Code hooks: check:quick when Claude stops, no edits to .env files, and the subagents' limits
+.claude/agents/          the reviewer and ui-check subagents
 .github/workflows/ci.yml CI on every push: gitleaks on the git history, then npm run check
 ```
 
@@ -748,6 +749,8 @@ Notes:
 `npm run check` runs Prettier, ESLint, tsc, ruff format, ruff check, ty, and gitleaks before `npm test`, and fails if any of them fails. `docs/TECH_STACK.md` says what each one checks. `npm test` also fails under 80% unit test coverage: pytest's line and branch coverage of `checker.py`, and Vitest's coverage of `game/js` and `game/worker`, leaving out `app.js`, `dom.js`, `editor.js`, `runner.js`, and the worker, which run only in the page and which the Playwright tests cover.
 
 Hooks run the checks without being asked. A git pre-commit hook (lefthook), installed by `npm install`, formats the staged files and runs the lint, type, and secret checks, but not the tests. Claude Code hooks run `npm run check:quick` when Claude finishes a turn and keep Claude from editing `.env` files. `tests/hooks/` tests the Claude Code hooks, and `docs/TECH_STACK.md` has the details.
+
+Two Claude Code subagents in `.claude/agents/` run on Sonnet. `reviewer` reviews a branch against `docs/REVIEW.md` and reports its findings by severity, and a hook keeps its shell commands to ones that read. `ui-check` opens each screen in section 6.1 in Chrome through a Playwright MCP server of its own, in light and dark mode, saves a screenshot of each in `.playwright-mcp/`, which git ignores, and reports what's broken or off-brand against the `brand` skill and this spec. It has no shell and no tool that edits a file. One hook keeps it to the browser tools its agent file lists, and another keeps every file its browser writes in `.playwright-mcp/`.
 
 CI runs on every push to any branch (`.github/workflows/ci.yml`). gitleaks scans the git history first, then `npm run check` runs, with Playwright in the Google Chrome on GitHub's runner. A failed run uploads the Playwright report.
 

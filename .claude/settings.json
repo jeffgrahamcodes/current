@@ -9,6 +9,28 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/protect-env.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/readonly-reviewer.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__browser__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/browser-output.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/browser-tools.mjs\""
+          }
+        ]
       }
     ],
     "Stop": [

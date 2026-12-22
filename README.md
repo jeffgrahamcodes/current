@@ -30,10 +30,11 @@ uv installs Python 3.12 and the test and check tools on the first `uv run`.
 
 Playwright builds `dist/` and starts its own server. Set `BASE_URL` to run the same tests against a deployed preview.
 
-## Hooks and CI
+## Hooks, subagents, and CI
 
 - **Git pre-commit** (`lefthook.yml`): formats the staged files, then runs ESLint, ruff check, tsc, ty, and gitleaks. No tests, so a commit takes about a second. `git commit --no-verify` skips it.
 - **Claude Code** (`.claude/settings.json`): runs `npm run check:quick` when Claude finishes a turn and sends a failure back once, and blocks Claude from editing `.env` files.
+- **Claude Code subagents** (`.claude/agents/`): `reviewer` reviews a branch against `docs/REVIEW.md` and only reads. `ui-check` checks the running app in the browser against the brand and the spec, and saves its screenshots in `.playwright-mcp/`.
 - **CI** (`.github/workflows/ci.yml`): on every push, gitleaks scans the git history, then `npm run check` runs. A failed run uploads the Playwright report.
 
 ## Layout

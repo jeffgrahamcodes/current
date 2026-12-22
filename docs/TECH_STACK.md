@@ -30,7 +30,7 @@ tests/
   js/                 Vitest tests for points, storage, save code, and hint logic
 e2e/                  Playwright end-to-end tests in Chrome
 scripts/              copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs, check.mjs, steps.mjs
-  claude-hooks/       check-on-stop.mjs and protect-env.mjs, the Claude Code hooks
+  claude-hooks/       the Claude Code hooks: check-on-stop, protect-env, readonly-reviewer, browser-output, browser-tools
 docs/                 spec.md, changes/, BRAND.md, STATUS.md, REVIEW.md, this file
 package.json          npm scripts and dev dependencies
 pyproject.toml        uv dev dependencies (pytest, textstat, ruff, ty, pytest-cov) and the ruff and ty settings, no package code
@@ -42,6 +42,7 @@ tsconfig.json         tsc settings for game/js (game/worker/ has its own)
 vitest.config.js      Vitest, with its coverage thresholds
 lefthook.yml          the git pre-commit hook
 .claude/settings.json the Claude Code hooks
+.claude/agents/       the reviewer and ui-check subagents
 .github/workflows/ci.yml  CI: gitleaks, then npm run check, on every push
 ```
 
@@ -82,6 +83,16 @@ The tools are npm dev dependencies (ESLint 10, `@eslint/js`, typescript-eslint, 
 - **Claude Code** (`.claude/settings.json`, with the scripts in `scripts/claude-hooks/` and their tests in `tests/hooks/`):
   - A Stop hook, `check-on-stop.mjs`, runs `npm run check:quick` (about 5 seconds) when Claude finishes a turn. If it fails, the hook blocks the stop and sends the output to Claude to fix. When Claude stops again, the hook lets it, so it can't loop.
   - A PreToolUse hook, `protect-env.mjs`, blocks Edit, Write, and NotebookEdit on `.env` or `.env.` followed by anything, in any folder, except `.env.example`. It also blocks any Bash command that names one, reads included, since a command can write a file in too many ways to tell. It guards against mistakes, not a sandbox: a command that builds the name as it runs gets past it.
+  - A PreToolUse hook, `readonly-reviewer.mjs`, acts only on the reviewer subagent's Bash calls (the hook input names the subagent in `agent_type`). It reads the command the way the shell splits it and allows it only when each part is a git command that reads (`diff`, `log`, `show`, `status`, `blame`, and the like, and `branch` to list branches, with `--no-pager` or `-C <folder>` allowed before them) or one of `grep`, `rg`, `ls`, `cat`, `head`, `tail`, `wc`, `find`, `sort`, `diff`, `pwd`, `cd`, and `echo`. It blocks redirects into files, `$(...)`, backticks, quotes that never close, and the options that write a file or run a program, such as `git -c`, `--output`, `find -exec`, and `sort -o`. It guards against mistakes, not a sandbox.
+  - A PreToolUse hook, `browser-output.mjs`, acts on the tools of ui-check's `browser` server. Seven of them take a file name, which Playwright resolves against the project folder, and the hook blocks any file name outside `.playwright-mcp/`.
+  - A PreToolUse hook, `browser-tools.mjs`, also acts on the tools of ui-check's `browser` server. Claude Code gives ui-check every tool of that server, whatever the tools list in `ui-check.md` says, including `browser_run_code_unsafe`, which runs any JavaScript in the Playwright server process. The hook blocks any tool of the server that the list doesn't name, and blocks them all if it can't read the list, so the list is what ui-check gets.
+
+## Subagents
+
+Two Claude Code subagents in `.claude/agents/`, both on Sonnet, each with only the tools it needs. A new session has them, and a running session picks up a new agent file, though not right away. Their hooks are in `.claude/settings.json`, not the agent files, since Claude Code skips an agent file's own hooks in a folder that isn't trusted and in `claude -p` sessions. `tests/hooks/agents.test.js` checks their models and tools.
+
+- **reviewer** reviews the changes on a branch against `docs/REVIEW.md`: the commits since `main`, the uncommitted changes, and new files. It reports the Important findings, then at most five Nits, each with its file and line, and makes no fixes. It has Read, Grep, Glob, and Bash, and no tool that edits a file, and `readonly-reviewer.mjs` keeps its Bash to commands that read.
+- **ui-check** checks the running app in Chrome through a Playwright MCP server of its own, set in its agent file: `@playwright/mcp` 0.0.88, headless, at 1366 by 768, with an empty browser profile each run. It needs the app running (`npm run build`, then `npm run serve`, or another address in its prompt). It opens each screen in spec 6.1 in light and dark mode, saves a screenshot of each in `.playwright-mcp/`, which git ignores, checks them against the `brand` skill (loaded at the start) and `docs/spec.md`, and reports what's broken and what's off-brand. It has no shell and no tool that edits a file. `browser-tools.mjs` keeps it to the browser tools its list names, and `browser-output.mjs` keeps every file its browser writes in `.playwright-mcp/`.
 
 ## CI
 

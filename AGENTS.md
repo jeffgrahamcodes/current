@@ -7,6 +7,7 @@
 * `docs/TECH_STACK.md`: the stack, the commands, and the checks
 * `docs/STANDARDS.md`: the coding standards, for any code or tests you write
 * `.claude/skills/brand/SKILL.md` (the `brand` skill): the look and the tone, for any UI work or scholar-facing text
+* `.claude/agents/`: two subagents, both on Sonnet. `reviewer` reviews a branch against `docs/REVIEW.md` and only reads. `ui-check` checks the running app (`npm run build`, then `npm run serve`) in the browser against the `brand` skill and `docs/spec.md`, and saves its screenshots in `.playwright-mcp/`.
 * `docs/STATUS.md`: what's done so far
 
 ## Working rules
@@ -29,6 +30,6 @@
 * `npm test` runs every pytest, Vitest, and Playwright test, keeps going after a runner fails, ends with a pass or FAIL line for each runner, and exits with an error if any test failed. A stray `.only` fails the run, and so does unit test coverage under 80%.
 * They need `npm install` (which copies Pyodide into `game/pyodide/`), uv, and Google Chrome, and `npm run check` also needs gitleaks (`brew install gitleaks`). Playwright builds `dist/` and starts its own server.
 * `npm install` also installs a git pre-commit hook (`lefthook.yml`). It formats the staged files and adds the fixes to the commit, then runs the lint, type, and secret checks, but not the tests. If it stops a commit, fix what it found.
-* In Claude Code, the hooks in `.claude/settings.json` run `npm run check:quick` when you finish a turn and send a failure back once for you to fix. They also block edits to `.env` files and shell commands that name one. If one needs a change, ask Jeff.
+* In Claude Code, the hooks in `.claude/settings.json` run `npm run check:quick` when you finish a turn and send a failure back once for you to fix. They also block edits to `.env` files and shell commands that name one, keep the reviewer subagent to shell commands that read, and keep ui-check to the browser tools its agent file lists and its browser files in `.playwright-mcp/`. If one needs a change, ask Jeff.
 
 Update `docs/STATUS.md` when you finish a piece of work.
