@@ -4,7 +4,7 @@ This is Current as it stands today: the problem it solves, what it does, and how
 
 Each change has its own folder, `docs/changes/<branch>/`, with an `intent.md` (what the change is for) and a `plan.md` (how it gets built). When a change is done, this spec is updated to describe the product as it then stands. The look and tone follow the `brand` skill (`.claude/skills/brand/SKILL.md`). The stack and commands are in `docs/TECH_STACK.md`.
 
-Last updated 2026-12-21. The game is built and `npm run check` passes, `npm test` included. It isn't deployed or tested on school Chromebooks yet (section 10).
+Last updated 2026-12-21. The game is built and `npm run check` passes, `npm test` included. It's live on Vercel at https://current-omega-beige.vercel.app/, but not tested on school Chromebooks yet (section 10).
 
 ## 1. Product
 
@@ -164,7 +164,7 @@ Each requirement names the success criteria it serves, if any, and how it is tes
 | ID | Requirement | Serves | Tested by |
 | --- | --- | --- | --- |
 | R-30 | Every request goes to the game's own site, including Pyodide, fonts, and the favicon. There are no analytics and no requests other than GET. | INT-07 | Playwright |
-| R-31 | The site sends the CSP and headers in section 8. | INT-07 | Playwright, against the local server. Not yet against a host. |
+| R-31 | The site sends the CSP and headers in section 8. | INT-07 | Playwright, against the local server and against the Vercel site. |
 | R-32 | The game never asks for a name or any personal detail. | INT-07 | Vitest (no name in the summary), Jeff's review |
 
 ### 2.10 Access and look
@@ -772,7 +772,7 @@ Also: `e2e/lessons.spec.js` covers R-08 and R-09, `tests/content/test_unit3_only
 
 ## 10. Open questions and known gaps
 
-- **Not deployed yet.** A test on the school network picks the host: Jeff deploys a one-line page to Vercel and to Render and opens both on a school Chromebook. If both load, the game goes on Vercel. If Vercel is blocked, it goes on Render. Before the first preview, turn off the Vercel Toolbar, Analytics, and Speed Insights, and check that Vercel's Hobby terms cover a free classroom game. On the host, check that `.wasm` files are served as `application/wasm` and compressed, and run the Playwright tests against the preview with `BASE_URL`. There's no Render config yet.
+- **Live on Vercel, with checks left.** The game is at https://current-omega-beige.vercel.app/, built with the Framework Preset Other, `npm run build`, and the output folder `dist`. On 2026-12-21 every response, the 404 included, sent the headers in section 8, `.wasm` files came as `application/wasm` with Brotli compression and a year's `immutable` caching, a signed-out visitor got no Vercel scripts, and all the Playwright tests passed against the site with `BASE_URL`. Still to do: open the site on a school Chromebook on the school network, and if Vercel is blocked, move the game to Render, which has no config yet. Confirm in the Vercel dashboard that the Toolbar, Analytics, and Speed Insights are off, and check that Vercel's Hobby terms cover a free classroom game.
 - **Not checked on school Chromebooks yet.** The timed cold load (R-03). A class of 25 to 30 Chromebooks pulling Pyodide over one wifi network at once. The oldest Chrome version in the fleet, since Pyodide needs a fairly recent one; ask IT. The restart time after a timeout on an older Chromebook (240 to 790 ms locally). A restore on a second Chromebook, a look at 200% zoom, a full run with the console open, and the playtest (R-40), planned for January 2027.
 - **Chromebook sign-in.** Do scholars sign in to Chromebooks with their own school accounts, and do the Chromebooks erase data at sign-out? Ask IT. The design works either way, but the answer decides whether the save code is the only way to continue from one class to the next.
 - **Lessons first.** Chapter 1 runs its lessons, then its checkpoints. Revisit with the playtest notes.
