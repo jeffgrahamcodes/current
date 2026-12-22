@@ -1,6 +1,6 @@
 # CI: runs on every push to any branch. gitleaks scans the whole git history first, so a leaked secret
-# fails the run before anything else is installed. Then npm run check runs every check and test, with
-# Playwright on the Google Chrome already on GitHub's runner. The workflow uses no secrets.
+# fails the run before anything else is installed. Then npm run check:quick runs every check, pytest, and
+# Vitest. It leaves out the Playwright tests, which run in a local npm run check. The workflow uses no secrets.
 name: CI
 
 on:
@@ -45,13 +45,4 @@ jobs:
       # Copies Pyodide into game/pyodide/. lefthook skips installing the git hook, since CI is set.
       - run: npm ci
 
-      # Playwright's channel: "chrome" runs the Google Chrome already on the runner, so no browser is downloaded.
-      - run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore
+      - run: npm run check:quick

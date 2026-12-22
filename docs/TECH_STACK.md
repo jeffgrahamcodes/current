@@ -43,7 +43,7 @@ vitest.config.js      Vitest, with its coverage thresholds
 lefthook.yml          the git pre-commit hook
 .claude/settings.json the Claude Code hooks
 .claude/agents/       the reviewer and ui-check subagents
-.github/workflows/ci.yml  CI: gitleaks, then npm run check, on every push
+.github/workflows/ci.yml  CI: gitleaks, then npm run check:quick, on every push
 ```
 
 Chapter content lives in data files, not in the page code, so Chapter 2 can be added without touching the game logic. Each chapter is one JSON file that holds its lessons, checkpoints, answer sets, and hints.
@@ -96,7 +96,7 @@ Two Claude Code subagents in `.claude/agents/`, both on Sonnet, each with only t
 
 ## CI
 
-`.github/workflows/ci.yml` runs one GitHub Actions job, `check`, on every push to any branch. It checks out the whole git history, downloads gitleaks 8.30.1 from its GitHub release, and runs `gitleaks git` with the default rules, so a leaked secret anywhere in the history fails the run before anything else is installed. Then it sets up Node 26 with npm's cache and uv (`astral-sh/setup-uv@v10.4.2`, pinned to a full version since the action has no major version tags, with no uv version set, so it installs the latest uv), runs `npm ci`, and runs `npm run check`. Playwright's `channel: "chrome"` uses the Google Chrome already on GitHub's Ubuntu runner. When `CI` is set, Playwright also writes its HTML report to `playwright-report/`, and a failed run uploads it as an artifact. The workflow uses no secrets, its token can only read the repo, the checkout doesn't keep the token, and a run stops after 30 minutes.
+`.github/workflows/ci.yml` runs one GitHub Actions job, `check`, on every push to any branch. It checks out the whole git history, downloads gitleaks 8.30.1 from its GitHub release, and runs `gitleaks git` with the default rules, so a leaked secret anywhere in the history fails the run before anything else is installed. Then it sets up Node 26 with npm's cache and uv (`astral-sh/setup-uv@v10.4.2`, pinned to a full version since the action has no major version tags, with no uv version set, so it installs the latest uv), runs `npm ci`, and runs `npm run check:quick`: every check, pytest, and Vitest. It leaves out the Playwright tests, so the runner needs no browser, and they run only in a local `npm run check` or `npm test`. The workflow uses no secrets, its token can only read the repo, the checkout doesn't keep the token, and a run stops after 30 minutes.
 
 ## Testing
 

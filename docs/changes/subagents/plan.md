@@ -49,6 +49,10 @@ It blocks redirects into files (`>` and `>>`, though `2>&1` and `>/dev/null` are
 - **A running session picks up new subagents late.** The session that made `.claude/agents/` couldn't use the new agents a minute later, so the live checks ran in `claude -p` sessions. It had them by Jeff's next message.
 - **The reviewer runs each git command on its own.** In the first live run it chained its git commands, misread the output, and missed a committed bug. Its instructions now say to run each command on its own, read the commits' diff whenever there are commits, and list every commit it reviewed. It also used `git -C <folder>`, which the hook blocked, so the hook now allows `-C <folder>` and `--no-pager` before a git subcommand.
 
+## Also on this branch
+
+- **CI runs `npm run check:quick`.** Jeff asked on 2026-12-21 for CI to leave out the end-to-end tests. `.github/workflows/ci.yml` runs `npm run check:quick` in place of `npm run check`, and the step that uploaded the Playwright report on a failed run is gone, since only the Playwright tests wrote it. `playwright.config.js` no longer writes that report when `CI` is set, so its reporter is `list` again. This serves none of SA-1 to SA-5. `docs/spec.md`, `docs/TECH_STACK.md`, and the README describe it.
+
 ## Decisions for Jeff
 
 1. **The hook goes in `.claude/settings.json`, not the agent file.** A subagent file can carry its own hooks, but Claude Code skips them until the folder is trusted and in `claude -p` sessions, without saying so, and then the reviewer would have all of Bash. A hook in `settings.json` runs wherever the project's other hooks run. It costs one short Node start on each Bash call, as `protect-env.mjs` does now.

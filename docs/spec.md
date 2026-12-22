@@ -258,7 +258,7 @@ vitest.config.js         Vitest, with the coverage scope and its 80% thresholds
 lefthook.yml             the git pre-commit hook: format, lint rules, types, and gitleaks
 .claude/settings.json    Claude Code hooks: check:quick when Claude stops, no edits to .env files, and the subagents' limits
 .claude/agents/          the reviewer and ui-check subagents
-.github/workflows/ci.yml CI on every push: gitleaks on the git history, then npm run check
+.github/workflows/ci.yml CI on every push: gitleaks on the git history, then npm run check:quick
 ```
 
 Adding Chapter 2 means adding `chapter-2.json` and one line in `chapters/index.json`.
@@ -752,7 +752,7 @@ Hooks run the checks without being asked. A git pre-commit hook (lefthook), inst
 
 Two Claude Code subagents in `.claude/agents/` run on Sonnet. `reviewer` reviews a branch against `docs/REVIEW.md` and reports its findings by severity, and a hook keeps its shell commands to ones that read. `ui-check` opens each screen in section 6.1 in Chrome through a Playwright MCP server of its own, in light and dark mode, saves a screenshot of each in `.playwright-mcp/`, which git ignores, and reports what's broken or off-brand against the `brand` skill and this spec. It has no shell and no tool that edits a file. One hook keeps it to the browser tools its agent file lists, and another keeps every file its browser writes in `.playwright-mcp/`.
 
-CI runs on every push to any branch (`.github/workflows/ci.yml`). gitleaks scans the git history first, then `npm run check` runs, with Playwright in the Google Chrome on GitHub's runner. A failed run uploads the Playwright report.
+CI runs on every push to any branch (`.github/workflows/ci.yml`). gitleaks scans the git history first, then `npm run check:quick` runs: every check, pytest, and Vitest. CI leaves out the Playwright tests, which run only in a local `npm run check` or `npm test`.
 
 | Criterion | Automated | Manual (not done yet) |
 | --- | --- | --- |
