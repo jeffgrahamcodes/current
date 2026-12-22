@@ -92,7 +92,7 @@ The window starts at 1366 by 768. Use `browser_resize` for the narrow page, and 
 - Text not in Arial, code not in JetBrains Mono, or "Current" not in Arial bold, green on light and white on dark
 - Words with an exclamation mark, "wrong" or "failed", a slogan contrast, "students" or "rules" in place of DPA's terms, or long sentences above about a 6th grade reading level
 
-**Not findings:** the known gaps in spec section 10, such as the wordmark placeholder on the start screen and the hex values being estimates.
+**Not findings:** the known gaps in spec section 10, such as the hex values being estimates.
 
 Look again before you report a finding, so each one is something you saw.
 

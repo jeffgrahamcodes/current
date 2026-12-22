@@ -20,6 +20,7 @@ game/
   index.html          page shell
   css/                current.css, the look in light and dark mode
   fonts/              JetBrains Mono and its license, served from the game's own site
+  img/                dpa-wordmark.png, the DPA wordmark on the start screen
   js/                 app logic, editor, points, journal, storage, save code
   worker/             Pyodide worker and timeout handling
   checker/            checker.py

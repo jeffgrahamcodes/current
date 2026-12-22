@@ -103,7 +103,7 @@ Follow the system setting by default (`prefers-color-scheme`), and let a saved t
 
 - The game is called **Current**. Set it in Arial bold: DPA Green on light backgrounds, white on dark ones. Don't put a logo next to it.
 - The logo is the "Digital Pioneers Academy" wordmark from the slide decks, with the thin rule and the "ACADEMY" line beneath it. Place it only on white or light grey, never on green or navy. In dark mode, set it inside a white panel. Leave clear space around it equal to the height of the letter "D."
-- The wordmark file isn't in the repo yet. Don't redraw or imitate it in text or SVG. Leave a clearly marked placeholder and say the file is needed.
+- The wordmark file is `game/img/dpa-wordmark.png`, the black version from the school's website. The school's white version would vanish on white or light grey, so don't use it. Don't redraw or imitate the wordmark in text or SVG.
 
 ## Shapes and layout
 

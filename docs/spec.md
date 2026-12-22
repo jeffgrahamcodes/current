@@ -225,6 +225,7 @@ Plain JavaScript modules, no framework, and no build step beyond copying files. 
 game/                    the game, served as static files
   index.html             page shell
   favicon.svg            white "C" on DPA Green
+  img/dpa-wordmark.png   the DPA wordmark, black, for the start screen
   css/current.css        brand tokens and the layout, light and dark
   fonts/                 JetBrains Mono woff2 and its OFL license
   js/                    the modules in the diagram above
@@ -533,7 +534,7 @@ A checkpoint not yet passed shows its status with no points, such as `  Post the
 
 ### 6.1 Screens
 
-1. **Start screen.** A white panel in both modes, with a marked placeholder where the DPA wordmark goes, "Current" in bold DPA Green, and one line about the game. First visit: Start and Use a save code. With saved progress: "This Chromebook has saved progress: Chapter 1, 2 of 3 checkpoints, 17 Pioneer Points. Is this yours?" with Keep going, Start fresh, and Use a save code. Keep going opens the first lesson not done or checkpoint not passed, or else the journal.
+1. **Start screen.** A white panel in both modes, with the DPA wordmark at the top, "Current" in bold DPA Green, and one line about the game. First visit: Start and Use a save code. With saved progress: "This Chromebook has saved progress: Chapter 1, 2 of 3 checkpoints, 17 Pioneer Points. Is this yours?" with Keep going, Start fresh, and Use a save code. Keep going opens the first lesson not done or checkpoint not passed, or else the journal.
 2. **Chapter screen,** in lesson view or checkpoint view (layout below).
 3. **Crew journal.** A note that answers save as the scholar types and can be left blank, the two prompts with text boxes, then Finish chapter.
 4. **Chapter complete.** "Chapter 1 complete," the points earned, the outro text, and a large Copy my progress button with a note to paste it where the teacher collects work.
@@ -633,7 +634,7 @@ Font stacks: `Arial, Arimo, "Liberation Sans", Helvetica, sans-serif` (ChromeOS 
 - Buttons are at least 44px tall with a 4px radius. A disabled button stays readable (grey fill, navy text) and says why in its label, such as "Python is loading." "How points work" looks like a text link but keeps a 44px click area.
 - The editor is a `<textarea>` with a line number column beside it, since Debug First sends scholars to a line number. It shows at least 6 rows, plus one spare row under the last line. Spellcheck, autocorrect, and autocapitalize are off. Lines don't wrap, and the editor scrolls sideways inside itself. There's no syntax coloring, so no editor library is needed.
 - The Answers box starts at 2 rows with no resize grip and adds a row for each answer past two, so no answer hides.
-- The wordmark placeholder on the start screen is a dashed box that says the logo file is still needed.
+- The DPA wordmark on the start screen is `game/img/dpa-wordmark.png`, the black version from the school's website, since the panel is white in both modes.
 - Inline `style` attributes aren't used, because the CSP blocks them. Styling goes through classes. Text always goes into the page as text, never as HTML.
 
 ### 6.5 Keyboard
@@ -820,6 +821,6 @@ Also: `e2e/lessons.spec.js` covers R-08 and R-09, `tests/content/test_unit3_only
 - **Chromebook sign-in.** Do scholars sign in to Chromebooks with their own school accounts, and do the Chromebooks erase data at sign-out? Ask IT. The design works either way, but the answer decides whether the save code is the only way to continue from one class to the next.
 - **Lesson order and starters.** Before the playtest, Chapter 1 moved from all its lessons first to lessons and checkpoints taking turns, with starters that fade and story lines at each checkpoint (the `playtest` change). The playtest notes will show whether these work, and whether four lessons still fit one class period.
 - **Waiting for the playtest.** A picture of the center that lights up, which section 1.6 rules out for now, and a button that puts a checkpoint's starter back.
-- **Brand.** The hex values are estimates from slides. Check them against the DPA brand file before the site is public. The DPA wordmark file isn't in the repo, so the start screen shows a placeholder.
+- **Brand.** The hex values are estimates from slides. Check them against the DPA brand file before the site is public.
 - **Content sign-off.** `docs/STATUS.md` records no sign-off yet from Jeff on the Chapter 1 text (section 7), the Keeper lines (section 4.4), or the `ui.json` labels. That includes the `playtest` change's new text: the story lines, Lesson 3, the starters and their notes, C1's first hint, the `capital`, `curly`, and `no-input` Keeper lines, and the free Check note.
 - **Story doc.** `docs/TECH_STACK.md` names `Current_Design.md` for the story and chapter map, but it isn't in the repo.

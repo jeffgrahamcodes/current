@@ -233,7 +233,13 @@ function showStart({ focus = false } = {}) {
       h(
         "section",
         { class: "panel start-panel stack", "aria-labelledby": "start-title" },
-        h("div", { class: "wordmark-placeholder", text: t("start.wordmark") }),
+        h("img", {
+          class: "wordmark",
+          src: new URL("../img/dpa-wordmark.png", moduleUrl).href,
+          alt: t("start.wordmark"),
+          width: "1035",
+          height: "232",
+        }),
         h("h1", { id: "start-title", class: "product-name", tabindex: "-1", text: t("product") }),
         h("p", { class: "tagline", text: t("start.tagline") }),
         saved,

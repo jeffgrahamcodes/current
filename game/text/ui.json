@@ -1,7 +1,7 @@
 {
   "product": "Current",
   "start.tagline": "A Python story game. Help the crew bring the power back to your block.",
-  "start.wordmark": "DPA wordmark goes here. The logo file is still needed.",
+  "start.wordmark": "Digital Pioneers Academy",
   "start.start": "Start",
   "start.use_code": "Use a save code",
   "start.saved": "This Chromebook has saved progress: Chapter {number}, {passed} of {total} checkpoints, {points} Pioneer Points. Is this yours?",
