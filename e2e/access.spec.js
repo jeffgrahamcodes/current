@@ -266,6 +266,14 @@ test.describe("200% zoom on a 1366 by 768 screen (R-35)", () => {
     await expectOneColumnNoSidewaysScroll(page);
   });
 
+  test("the DPA wordmark loads on the start screen's white panel", async ({ page }) => {
+    await page.goto("/");
+    const wordmark = page.getByRole("img", { name: "Digital Pioneers Academy" });
+    await expect(wordmark).toBeVisible();
+    await expect.poll(() => wordmark.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator(".start-panel")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  });
+
   test("a lesson and a checkpoint stack into one column", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Start" }).click();
