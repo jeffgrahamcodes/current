@@ -229,12 +229,13 @@ code {
 .saved {
   font-weight: bold;
 }
-.wordmark-placeholder {
+/* The margin and the panel's padding keep clear space around it, at least the height of its "D". */
+.wordmark {
   align-self: flex-start;
-  padding: 0.75rem 1rem;
-  border: 2px dashed var(--navy);
-  border-radius: 6px;
-  font-size: 0.875rem;
+  width: 18rem;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 0.5rem;
 }
 
 /* Header: the main banner. The green block's angled edge is the page's one angled element. */
