@@ -244,7 +244,7 @@ scripts/                 copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs, check
 docs/
   spec.md                this file
   changes/<branch>/      intent.md and plan.md for each change
-  TECH_STACK.md, STANDARDS.md, STATUS.md, REVIEW.md, BRAND.md, mockups/
+  TECH_STACK.md, STANDARDS.md, STATUS.md, REVIEW.md, IMPROVE.md, BRAND.md, mockups/
 vercel.json              headers and caching (section 8)
 package.json             npm scripts, with Pyodide pinned at 0.26.4
 pyproject.toml, uv.lock  pytest, pytest-cov, textstat, ruff, and ty through uv, with the ruff and ty settings

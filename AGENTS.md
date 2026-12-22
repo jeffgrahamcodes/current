@@ -18,6 +18,7 @@
 * If a request conflicts with `docs/spec.md`, and the current change's `intent.md` doesn't call for that, stop and ask.
 * Scholar-facing text follows the tone and reading level in `docs/spec.md` (section 1.5 and R-38). Check it against the `brand` skill for tone.
 * When a change is done, update `docs/spec.md` so it describes the product as it then stands.
+* At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 
 ## Checks and tests
 
