@@ -27,5 +27,7 @@
 * Fix what a check finds in the code, not in its rules. A rule that doesn't suit the project goes to Jeff before it's turned off or loosened, and so does a disable or ignore comment on a single line.
 * `npm test` runs every pytest, Vitest, and Playwright test, keeps going after a runner fails, ends with a pass or FAIL line for each runner, and exits with an error if any test failed. A stray `.only` fails the run, and so does unit test coverage under 80%.
 * They need `npm install` (which copies Pyodide into `game/pyodide/`), uv, and Google Chrome, and `npm run check` also needs gitleaks (`brew install gitleaks`). Playwright builds `dist/` and starts its own server.
+* `npm install` also installs a git pre-commit hook (`lefthook.yml`). It formats the staged files and adds the fixes to the commit, then runs the lint, type, and secret checks, but not the tests. If it stops a commit, fix what it found.
+* In Claude Code, the hooks in `.claude/settings.json` run `npm run check:quick` when you finish a turn and send a failure back once for you to fix. They also block edits to `.env` files and shell commands that name one. If one needs a change, ask Jeff.
 
 Update `docs/STATUS.md` when you finish a piece of work.

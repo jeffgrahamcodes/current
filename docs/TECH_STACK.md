@@ -30,6 +30,7 @@ tests/
   js/                 Vitest tests for points, storage, save code, and hint logic
 e2e/                  Playwright end-to-end tests in Chrome
 scripts/              copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs, check.mjs, steps.mjs
+  claude-hooks/       check-on-stop.mjs and protect-env.mjs, the Claude Code hooks
 docs/                 spec.md, changes/, BRAND.md, STATUS.md, REVIEW.md, this file
 package.json          npm scripts and dev dependencies
 pyproject.toml        uv dev dependencies (pytest, textstat, ruff, ty, pytest-cov) and the ruff and ty settings, no package code
@@ -39,6 +40,8 @@ tsconfig.json         tsc settings for game/js (game/worker/ has its own)
 .prettierrc.json      Prettier settings, with .prettierignore for what it skips
 .gitleaks-worktree.toml  gitleaks rules for the working tree, with the git-ignored .env allowed
 vitest.config.js      Vitest, with its coverage thresholds
+lefthook.yml          the git pre-commit hook
+.claude/settings.json the Claude Code hooks
 ```
 
 Chapter content lives in data files, not in the page code, so Chapter 2 can be added without touching the game logic. Each chapter is one JSON file that holds its lessons, checkpoints, answer sets, and hints.
@@ -55,7 +58,7 @@ Commands are npm scripts in `package.json` at the repo root. They work the same 
 - `npm run format` fixes the formatting: `prettier --write .`, then `uv run ruff format`.
 - `npm run build` copies the game, including the Pyodide files, to `dist/`, ready to deploy, and prints a size report, raw and gzipped.
 - `npm run serve` serves `dist/` with the headers from `vercel.json` through `scripts/serve.mjs`. Vite's dev server doesn't send those headers, so Playwright tests the built game through this server.
-- `npm install` copies the Pyodide runtime from `node_modules/pyodide` into `game/pyodide/0.26.4/` (`scripts/copy-pyodide.mjs`).
+- `npm install` copies the Pyodide runtime from `node_modules/pyodide` into `game/pyodide/0.26.4/` (`scripts/copy-pyodide.mjs`) and installs the git pre-commit hook (see Hooks).
 - Python tools run through uv, pinned to Python 3.12 in `.python-version` so pytest sees the same error messages as Pyodide 0.26.4. Dev dependencies are added with `uv add --dev`.
 - gitleaks comes from Homebrew (`brew install gitleaks`), not npm or uv. Only `npm run check` needs it.
 
@@ -71,6 +74,13 @@ Commands are npm scripts in `package.json` at the repo root. They work the same 
 - **gitleaks** looks for secrets with its default rules, first in the git history, where nothing is allowed, so a committed `.env` fails, then in the working tree with `.gitleaks-worktree.toml`, which allows the git-ignored `.env`. The working-tree scan reads git-ignored files too, so any other local secret file, such as a `.env.local`, fails the check.
 
 The tools are npm dev dependencies (ESLint 10, `@eslint/js`, typescript-eslint, TypeScript 6, `globals`, Prettier, `eslint-config-prettier`, `@vitest/coverage-v8`) and uv dev dependencies (ruff, ty, pytest-cov), except gitleaks, which comes from Homebrew.
+
+## Hooks
+
+- **Git pre-commit** (`lefthook.yml`). The `lefthook` npm package installs the hook when `npm install` runs, unless `CI` is set. `package.json` allows that install script in `allowScripts`, pinned to the lefthook version, so a lefthook update needs `npm install-scripts approve lefthook` again. The hook runs Prettier and ruff format on the staged files and adds the fixes to the commit. Then it runs, in parallel, ESLint and ruff check on the staged files, tsc and ty on the whole project when a JavaScript or Python file is staged (types cross files), and gitleaks on the staged changes with its default rules. It leaves out the tests, so a commit takes about a second. lefthook keeps the unstaged part of a partly staged file out of the commit, but tsc and ty read the files on disk, so an unstaged change can still affect them. The tools run through `npx --no-install`, so a worktree without `node_modules` fails instead of downloading other tools. `git commit --no-verify` skips the hook.
+- **Claude Code** (`.claude/settings.json`, with the scripts in `scripts/claude-hooks/` and their tests in `tests/hooks/`):
+  - A Stop hook, `check-on-stop.mjs`, runs `npm run check:quick` (about 5 seconds) when Claude finishes a turn. If it fails, the hook blocks the stop and sends the output to Claude to fix. When Claude stops again, the hook lets it, so it can't loop.
+  - A PreToolUse hook, `protect-env.mjs`, blocks Edit, Write, and NotebookEdit on `.env` or `.env.` followed by anything, in any folder, except `.env.example`. It also blocks any Bash command that names one, reads included, since a command can write a file in too many ways to tell. It guards against mistakes, not a sandbox: a command that builds the name as it runs gets past it.
 
 ## Testing
 

@@ -57,3 +57,44 @@ Settings that aren't rules: Prettier and ruff format at a width of 120, the widt
 4. Review against `docs/REVIEW.md` and fix the Important findings.
 5. `AGENTS.md`, README, `docs/TECH_STACK.md`, `docs/spec.md` (repo layout and commands), and `docs/STATUS.md`. (H-11)
 6. Run `npm run check`. It must pass.
+
+## Hooks (H-12 to H-14)
+
+Jeff approved it on 2026-12-21 with decisions 6 to 8 as proposed. Claude Code supports all three: H-13 is a Stop hook and H-14 a PreToolUse hook.
+
+### What I found
+
+- `npm run check:quick` takes about 5 seconds today, so the Stop hook can run it at the end of every turn, including turns that change nothing.
+- The npm `lefthook` package (2.3.3) runs `lefthook install` when npm installs it, unless `CI` is set. So `npm install` sets up the git hook, and a CI build skips it.
+- gitleaks 8.30 scans only the staged changes with `gitleaks git --pre-commit --staged`.
+- Claude Code gives a Stop hook `stop_hook_active`, which is true when Claude is already going on because a Stop hook blocked. A Stop hook that exits 2 blocks the stop and sends its stderr to Claude. A PreToolUse hook that exits 2 blocks the tool call and sends its stderr to Claude. Edits to the hooks in `.claude/settings.json` apply without a restart, and `claude -p` runs them too.
+- A PreToolUse hook on Edit and Write doesn't see a file written by a shell command (decision 7).
+
+### Decisions for Jeff
+
+6. **Which files count as `.env`.** Proposed: a file named `.env`, or `.env.` followed by anything, in any folder, except `.env.example`. That's what `.gitignore` treats as secrets. The other choice is `.env` alone.
+7. **Shell commands.** Claude can write a file with a Bash command as well as with Edit and Write. Proposed: the hook also blocks any Bash command that names a protected env file, reads included, since a command can write a file in too many ways to tell reads from writes. It's a guard against mistakes, not a sandbox: a command that builds the name as it runs gets past it. The other choice is Edit and Write only.
+8. **What the pre-commit hook runs.** Proposed: Prettier and ruff format on the staged files, then, in parallel, ESLint and ruff check on the staged files, tsc and ty on the whole project (types cross files) when a JavaScript or Python file is staged, and gitleaks on the staged changes with its default rules, so a secret in a staged `.env` stops the commit, as it would fail the history scan. tsc and ty read the files on disk, so an unstaged change can still affect them. `git commit --no-verify` skips the hook.
+
+### Files
+
+- `package.json`: `lefthook` as a dev dependency.
+- `lefthook.yml`: the pre-commit hook. A format group first (Prettier and ruff format, with `stage_fixed`), then lint, types, and gitleaks.
+- `scripts/claude-hooks/check-on-stop.mjs`: runs the command it's given, `npm run check:quick` in the settings. If the command fails, it exits 2 with the output. With `stop_hook_active` it exits 0 and runs nothing. Taking the command as an argument lets the tests give it one that passes or fails.
+- `scripts/claude-hooks/protect-env.mjs`: reads the tool call and exits 2 with a reason when it would touch a protected env file.
+- `.claude/settings.json`: the Stop hook, and the PreToolUse hook for Edit, Write, and NotebookEdit, plus Bash if decision 7 is approved.
+- The scripts go in `scripts/`, not `.claude/hooks/`, so Prettier and ESLint check them. Both skip `.claude/`.
+- `tests/hooks/`: Vitest tests that run each script with a hook's JSON on stdin and check its exit code and message. `vitest.config.js` takes them in. Coverage still counts only the game's modules.
+
+### Steps
+
+1. Tests for the two Claude Code hook scripts, run and seen failing. (H-13, H-14)
+2. The scripts and `.claude/settings.json`. (H-13, H-14)
+3. lefthook and `lefthook.yml`. (H-12)
+4. Test each hook for real:
+   - Pre-commit, in a scratch clone with the hook installed: commit badly formatted JavaScript and Python (the commit goes through, formatted), then an unused variable, a ruff finding, a tsc error, a ty error, and a fake secret (each stops the commit), a partly staged file (the unstaged part stays out of the commit), and a failing test (the commit goes through, since the hook skips the tests). Time a typical commit.
+   - The `.env` hook, in this session: try to change `.env` with Edit, Write, and a shell command, and check that each is blocked and `.env` is unchanged.
+   - The Stop hook, in a headless `claude -p` run in a scratch clone with a planted formatting error: check that it blocks once with the failure, then lets Claude stop, and that it doesn't block when the checks pass.
+5. Review against `docs/REVIEW.md` and fix the Important findings.
+6. `AGENTS.md`, README, `docs/TECH_STACK.md`, `docs/spec.md`, and `docs/STATUS.md`. (H-12 to H-14)
+7. Run `npm run check`. It must pass.

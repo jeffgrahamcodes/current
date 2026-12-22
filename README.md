@@ -9,7 +9,7 @@ Version 1 is Chapter 1, "Open the Doors" (variables, input, print, and convertin
 Needs Node, [uv](https://docs.astral.sh/uv/), Google Chrome (Playwright runs the installed Chrome), and, for `npm run check`, gitleaks (`brew install gitleaks`).
 
 ```sh
-npm install   # also copies Pyodide 0.26.4 into game/pyodide/
+npm install   # also copies Pyodide 0.26.4 into game/pyodide/ and installs the git pre-commit hook
 npm run dev   # serves game/ with Vite
 ```
 
@@ -30,6 +30,11 @@ uv installs Python 3.12 and the test and check tools on the first `uv run`.
 
 Playwright builds `dist/` and starts its own server. Set `BASE_URL` to run the same tests against a deployed preview.
 
+## Hooks
+
+- **Git pre-commit** (`lefthook.yml`): formats the staged files, then runs ESLint, ruff check, tsc, ty, and gitleaks. No tests, so a commit takes about a second. `git commit --no-verify` skips it.
+- **Claude Code** (`.claude/settings.json`): runs `npm run check:quick` when Claude finishes a turn and sends a failure back once, and blocks Claude from editing `.env` files.
+
 ## Layout
 
 ```
@@ -38,7 +43,7 @@ game/          the game: index.html, js/, css/, worker/ (Pyodide), checker/check
   text/        Keeper lines and UI labels
 tests/         pytest (checker, chapter content) and Vitest (game logic)
 e2e/           Playwright tests in Chrome
-scripts/       build, serve, test, check, and copy-pyodide
+scripts/       build, serve, test, check, copy-pyodide, and the Claude Code hooks
 docs/          spec, changes/ (each change's intent and plan), tech stack, status, review policy
 ```
 

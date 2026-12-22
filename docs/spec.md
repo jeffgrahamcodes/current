@@ -237,8 +237,10 @@ tests/
   content/               pytest: chapter data, Unit 3 only, text rules, blocklist.txt
   fixtures/              error-programs.json, shared by pytest and the Pyodide parity test
   js/                    Vitest: engine, progress, keeper, storage, save code, summary, parity
+  hooks/                 Vitest: the Claude Code hooks
 e2e/                     Playwright, with shared guards in fixtures.js
 scripts/                 copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs, check.mjs, steps.mjs
+  claude-hooks/          check-on-stop.mjs and protect-env.mjs, the Claude Code hooks
 docs/
   spec.md                this file
   changes/<branch>/      intent.md and plan.md for each change
@@ -253,6 +255,8 @@ tsconfig.json            tsc settings for game/js
 .prettierignore          what Prettier skips: docs, Markdown, lock files
 .gitleaks-worktree.toml  gitleaks rules for the working tree, with the git-ignored .env allowed
 vitest.config.js         Vitest, with the coverage scope and its 80% thresholds
+lefthook.yml             the git pre-commit hook: format, lint rules, types, and gitleaks
+.claude/settings.json    Claude Code hooks: check:quick when Claude stops, and no edits to .env files
 ```
 
 Adding Chapter 2 means adding `chapter-2.json` and one line in `chapters/index.json`.
@@ -741,6 +745,8 @@ Notes:
 `npm test` runs pytest, Vitest, and Playwright, keeps going after a runner fails, and ends with a pass or FAIL line for each. Playwright runs in the installed Google Chrome against `dist/` with the real headers, and `BASE_URL` points the same tests at a deployed preview. The shared fixture in `e2e/fixtures.js` fails any test that logs a console error or makes a request that leaves the site or isn't a GET, including from inside the worker. Each test starts with clean storage, and tests use no real scholar data.
 
 `npm run check` runs Prettier, ESLint, tsc, ruff format, ruff check, ty, and gitleaks before `npm test`, and fails if any of them fails. `docs/TECH_STACK.md` says what each one checks. `npm test` also fails under 80% unit test coverage: pytest's line and branch coverage of `checker.py`, and Vitest's coverage of `game/js` and `game/worker`, leaving out `app.js`, `dom.js`, `editor.js`, `runner.js`, and the worker, which run only in the page and which the Playwright tests cover.
+
+Hooks run the checks without being asked. A git pre-commit hook (lefthook), installed by `npm install`, formats the staged files and runs the lint, type, and secret checks, but not the tests. Claude Code hooks run `npm run check:quick` when Claude finishes a turn and keep Claude from editing `.env` files. `tests/hooks/` tests the Claude Code hooks, and `docs/TECH_STACK.md` has the details.
 
 | Criterion | Automated | Manual (not done yet) |
 | --- | --- | --- |
