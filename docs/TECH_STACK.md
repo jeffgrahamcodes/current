@@ -1,6 +1,6 @@
 # Tech Stack: Current
 
-Status: Draft v0.4. Updated 2026-12-21 with the changes from the version 1 spec review, the additions in `docs/changes/mvp/plan.md`, and the checks in `docs/changes/harness/plan.md`. Companion docs: spec.md (what the product is and does), BRAND.md (look and feel), Current_Design.md (story and chapter map, not in the repo yet).
+Status: Draft v0.4. Updated 2026-12-21 with the changes from the version 1 spec review, the additions in `docs/changes/mvp/plan.md`, and the checks in `docs/changes/harness/plan.md`. Companion docs: spec.md (what the product is and does), the `brand` skill (look and tone; `docs/BRAND.md` points to it), Current_Design.md (story and chapter map, not in the repo yet).
 
 Current is a browser-only game. There is no server, no database, and no accounts in version 1. The whole game runs in the scholar's browser, so it works on a school Chromebook with nothing to install.
 
@@ -8,16 +8,18 @@ Current is a browser-only game. There is no server, no database, and no accounts
 
 1. **Frontend:** plain HTML, CSS, and JavaScript (ES modules), in `game/`. No framework in version 1, since the page is one screen with a code editor, a few panels, and a results list. Plain JavaScript keeps the build simple and the file easy for a teacher to read.
 2. **Python runtime:** Pyodide v0.26.4, served from the game's own site, not a CDN. It runs real CPython in the browser, so error messages match what scholars will see later in CodeHS. Serving it ourselves keeps every network request on the game's own site (INT-07), and a school filter can't block it by blocking a CDN.
-3. **Student code sandbox:** a Web Worker that loads Pyodide and runs student code with a hard timeout of 5 seconds. The main page stays responsive while the worker runs. This is required by INT-02, and it replaces the current main-thread run.
-4. **Checker:** a Python module, `game/checker/checker.py`, with one function, `run_student(code, answers_json)`. It runs the student's code with scripted `input()` answers, captures printed lines, and returns JSON. The page and the tests call the same function. It replaces `input()` so prompt text stays apart from printed lines, and returns both the `print()` lines and a transcript of prompts and answers for the output panel. Try runs the answers from the Answers box. Check runs at least two scripted sets and compares only the `print()` lines, in order, ignoring trailing spaces and blank lines (INT-03).
+3. **Student code sandbox:** a Web Worker that loads Pyodide and runs student code. `runner.js` stops a run at 4.5 seconds by ending the worker and starting a new one, so code always stops within 5 seconds. The main page stays responsive while the worker runs. This is required by INT-02.
+4. **Checker:** a Python module, `game/checker/checker.py`, `run_student(code, answers_json)` runs the student's code with scripted `input()` answers, captures printed lines, and returns JSON, and `check_student(code, sets_json)` does that for each answer set of a Check. `classify_error` picks Keeper's rule for an error. The page and the tests call the same functions. It replaces `input()` so prompt text stays apart from printed lines, and returns both the `print()` lines and a transcript of prompts and answers for the output panel. Try runs the answers from the Answers box. Check runs at least two scripted sets and compares only the `print()` lines, in order, ignoring extra printed lines, trailing spaces, and blank lines (INT-03).
 5. **Saved progress:** browser `localStorage`, with a try/catch around every read and write (INT-06). It holds the scholar's code, points, lesson progress, and journal entries. The save code encodes the same data as text, so a scholar can restore it on another Chromebook. Start fresh clears it. Nothing else is stored.
 6. **Hosting:** static files only, on Vercel, with Render as the backup if the school filter blocks Vercel. The school has approved both. Vercel's preview link for each branch lets Jeff play a chapter before it reaches scholars.
 
-## Repo layout (proposed)
+## Repo layout
 
 ```
 game/
-  index.html          page shell, styles, and Keeper panel
+  index.html          page shell
+  css/                current.css, the look in light and dark mode
+  fonts/              JetBrains Mono and its license, served from the game's own site
   js/                 app logic, editor, points, journal, storage, save code
   worker/             Pyodide worker and timeout handling
   checker/            checker.py
@@ -28,10 +30,12 @@ tests/
   checker/            pytest tests for checker.py and error mapping
   content/            pytest tests for chapter data and the text rules
   js/                 Vitest tests for points, storage, save code, and hint logic
+  hooks/              Vitest tests for the Claude Code hooks and the subagent files
+  fixtures/           error programs shared by pytest and the Pyodide parity test
 e2e/                  Playwright end-to-end tests in Chrome
 scripts/              copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs, check.mjs, steps.mjs
   claude-hooks/       the Claude Code hooks: check-on-stop, protect-env, readonly-reviewer, browser-output, browser-tools
-docs/                 spec.md, changes/, BRAND.md, STATUS.md, REVIEW.md, this file
+docs/                 spec.md, changes/, STANDARDS.md, REVIEW.md, IMPROVE.md, STATUS.md, BRAND.md, mockups/, this file
 package.json          npm scripts and dev dependencies
 pyproject.toml        uv dev dependencies (pytest, textstat, ruff, ty, pytest-cov) and the ruff and ty settings, no package code
 .python-version       3.12, the Python that Pyodide 0.26.4 runs
@@ -116,12 +120,6 @@ Tests use no real scholar data. Any test that writes to storage clears it at the
 - No `alert`, `confirm`, or `prompt` anywhere in the game.
 - Clipboard access (for the Copy my progress button) is wrapped in try/catch, since some Chromebook settings block it. If it's blocked, the summary is shown selected so the scholar can copy it by hand.
 - Pyodide's first load can take time on a school network, so the page shows a loading message. The target is the first lesson example ready to run within 20 seconds on a cold load over school wifi (INT-01).
-
-## Known gaps in the prototype
-
-- The student code runs on the main thread, so an infinite loop freezes the tab. The Web Worker in item 3 fixes this.
-- Points and code aren't saved between visits or devices. `localStorage` and the save code fix this.
-- The repo has docs only. The current prototype is a single artifact page.
 
 ## Decisions to confirm
 
