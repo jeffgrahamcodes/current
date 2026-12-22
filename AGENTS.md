@@ -5,6 +5,7 @@
 * `docs/spec.md`: what Current is and does today: the problem, the constraints, the success criteria, the requirements, and the design. Read it first.
 * `docs/changes/<branch>/`: one folder for each change, named after its git branch, with the change's `intent.md` (what the change is for and its success criteria) and `plan.md` (how it gets built). Read only the current branch's folder (`git branch --show-current`). The other folders are history, and `spec.md` already describes what they built.
 * `docs/TECH_STACK.md`: the stack and the commands
+* `docs/STANDARDS.md`: the coding standards, for any code or tests you write
 * `.claude/skills/brand/SKILL.md` (the `brand` skill): the look and the tone, for any UI work or scholar-facing text
 * `docs/STATUS.md`: what's done so far
 
