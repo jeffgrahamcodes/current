@@ -2,7 +2,7 @@
 
 ## What this change is for
 
-Current has tests, but nothing checks formatting, lint rules, types, secrets, or test coverage. This change adds one command, `npm run check`, that runs all of them and fails if any of them fails, so Jeff and coding agents get the same answer before a change merges. It also adds hooks that run the checks without being asked: a git pre-commit hook, and Claude Code hooks that check Claude's work when it finishes a turn and keep it out of `.env`.
+Current has tests, but nothing checks formatting, lint rules, types, secrets, or test coverage. This change adds one command, `npm run check`, that runs all of them and fails if any of them fails, so Jeff and coding agents get the same answer before a change merges. It also adds hooks that run the checks without being asked: a git pre-commit hook, and Claude Code hooks that check Claude's work when it finishes a turn and keep it out of `.env`. And it adds CI, which runs the same checks on every push.
 
 ## Success criteria
 
@@ -20,3 +20,4 @@ Current has tests, but nothing checks formatting, lint rules, types, secrets, or
 - H-12: A lefthook pre-commit hook, installed by `npm install`, formats the staged files and adds the fixes to the commit, then runs the lint rules, the types, and gitleaks. It leaves out the tests, so it stays quick, and it stops the commit if any of them fails. What it runs: see decision 8 in `plan.md`.
 - H-13: A Claude Code Stop hook runs `npm run check:quick` when Claude finishes a turn. If it fails, the hook blocks the stop once and sends the failure back to Claude to fix. The next time Claude stops, the hook lets it, so it can't loop.
 - H-14: A Claude Code hook blocks any edit to `.env`. Which files and tools it covers: see decisions 6 and 7 in `plan.md`.
+- H-15: A GitHub Actions workflow, `.github/workflows/ci.yml`, runs one job, `check`, on every push to any branch. It runs gitleaks across the repo first, so a leaked secret fails the run straight away, then installs Node and uv and runs `npm run check` with the Google Chrome already on GitHub's runner. If the run fails, it uploads the Playwright report. It uses no secrets.

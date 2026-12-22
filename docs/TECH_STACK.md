@@ -42,6 +42,7 @@ tsconfig.json         tsc settings for game/js (game/worker/ has its own)
 vitest.config.js      Vitest, with its coverage thresholds
 lefthook.yml          the git pre-commit hook
 .claude/settings.json the Claude Code hooks
+.github/workflows/ci.yml  CI: gitleaks, then npm run check, on every push
 ```
 
 Chapter content lives in data files, not in the page code, so Chapter 2 can be added without touching the game logic. Each chapter is one JSON file that holds its lessons, checkpoints, answer sets, and hints.
@@ -60,7 +61,7 @@ Commands are npm scripts in `package.json` at the repo root. They work the same 
 - `npm run serve` serves `dist/` with the headers from `vercel.json` through `scripts/serve.mjs`. Vite's dev server doesn't send those headers, so Playwright tests the built game through this server.
 - `npm install` copies the Pyodide runtime from `node_modules/pyodide` into `game/pyodide/0.26.4/` (`scripts/copy-pyodide.mjs`) and installs the git pre-commit hook (see Hooks).
 - Python tools run through uv, pinned to Python 3.12 in `.python-version` so pytest sees the same error messages as Pyodide 0.26.4. Dev dependencies are added with `uv add --dev`.
-- gitleaks comes from Homebrew (`brew install gitleaks`), not npm or uv. Only `npm run check` needs it.
+- gitleaks comes from Homebrew (`brew install gitleaks`), not npm or uv. Only `npm run check` needs it. CI downloads the same version from gitleaks' GitHub release.
 
 ## Checks
 
@@ -81,6 +82,10 @@ The tools are npm dev dependencies (ESLint 10, `@eslint/js`, typescript-eslint, 
 - **Claude Code** (`.claude/settings.json`, with the scripts in `scripts/claude-hooks/` and their tests in `tests/hooks/`):
   - A Stop hook, `check-on-stop.mjs`, runs `npm run check:quick` (about 5 seconds) when Claude finishes a turn. If it fails, the hook blocks the stop and sends the output to Claude to fix. When Claude stops again, the hook lets it, so it can't loop.
   - A PreToolUse hook, `protect-env.mjs`, blocks Edit, Write, and NotebookEdit on `.env` or `.env.` followed by anything, in any folder, except `.env.example`. It also blocks any Bash command that names one, reads included, since a command can write a file in too many ways to tell. It guards against mistakes, not a sandbox: a command that builds the name as it runs gets past it.
+
+## CI
+
+`.github/workflows/ci.yml` runs one GitHub Actions job, `check`, on every push to any branch. It checks out the whole git history, downloads gitleaks 8.30.1 from its GitHub release, and runs `gitleaks git` with the default rules, so a leaked secret anywhere in the history fails the run before anything else is installed. Then it sets up Node 26 with npm's cache and uv (`astral-sh/setup-uv@v10.4.2`, pinned to a full version since the action has no major version tags, with no uv version set, so it installs the latest uv), runs `npm ci`, and runs `npm run check`. Playwright's `channel: "chrome"` uses the Google Chrome already on GitHub's Ubuntu runner. When `CI` is set, Playwright also writes its HTML report to `playwright-report/`, and a failed run uploads it as an artifact. The workflow uses no secrets, its token can only read the repo, the checkout doesn't keep the token, and a run stops after 30 minutes.
 
 ## Testing
 

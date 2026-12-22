@@ -98,3 +98,37 @@ Jeff approved it on 2026-12-21 with decisions 6 to 8 as proposed. Claude Code su
 5. Review against `docs/REVIEW.md` and fix the Important findings.
 6. `AGENTS.md`, README, `docs/TECH_STACK.md`, `docs/spec.md`, and `docs/STATUS.md`. (H-12 to H-14)
 7. Run `npm run check`. It must pass.
+
+## CI (H-15)
+
+Jeff asked for it on 2026-12-21: one job, `check`, on every push to any branch. gitleaks first, then Node, uv, and `npm run check` with the runner's Google Chrome, the Playwright report uploaded if the run fails, and no secrets. `astral-sh/setup-uv` has no major version tags, so it's pinned to its latest release, v10.4.2, with no uv version set, so it installs the latest uv.
+
+### What I found
+
+- Playwright's reporter is `list`, which writes no report, so there was nothing to upload (decision 9).
+- `actions/checkout` fetches one commit by default, and gitleaks scans every commit, so the job fetches the whole history.
+- GitHub sets `CI`, so `npm ci` copies Pyodide but doesn't install the lefthook git hook.
+- Playwright's `channel: "chrome"` finds the Google Chrome already on GitHub's Ubuntu runner, so no browser is downloaded.
+- Prettier formats YAML, so `npm run check` checks the workflow file too.
+
+### Decision for Jeff
+
+9. **The Playwright report.** Made to meet the request, for Jeff to confirm. When `CI` is set, Playwright writes its HTML report to `playwright-report/` (already git-ignored) as well as the list, with the traces of failed tests. Local runs don't change.
+
+### Files
+
+- `.github/workflows/ci.yml`, on `ubuntu-latest`:
+  1. Check out the whole history, without keeping the token in the checkout, since nothing in the job pushes.
+  2. Download gitleaks 8.30.1, the version used locally, from its GitHub release, and run `gitleaks git` with its default rules, as `npm run check` does, so a secret anywhere in the history fails the run before anything else is installed.
+  3. Node 26, the local version, with npm's cache, and uv.
+  4. `npm ci`, then `npm run check`.
+  5. If any step failed, upload `playwright-report/`. A run that fails before Playwright has no report, so the upload skips quietly.
+  - Beyond the request: `branches: ["**"]`, so pushing a tag doesn't run it; a token that can only read the repo; and a 30-minute limit, so a stuck run doesn't take GitHub's default of 6 hours.
+- `playwright.config.js`: the HTML reporter when `CI` is set.
+
+### Steps
+
+1. Check that Prettier checks YAML under `.github/`: a badly formatted probe workflow in a scratch folder fails `prettier --check`.
+2. Check that Playwright with `CI=1` writes `playwright-report/index.html`.
+3. Run `npm run check`. It must pass.
+4. Push the branch and watch the first run pass. Then, on a scratch branch, check that a fake secret fails the gitleaks step and that a failing Playwright test uploads the report. This needs Jeff's go-ahead to push.

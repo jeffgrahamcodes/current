@@ -14,7 +14,8 @@ export default defineConfig({
   // A stray test.only would skip every other test, so it fails the run instead.
   forbidOnly: true,
   retries: 0,
-  reporter: "list",
+  // In CI the HTML report is written too, so a failed run can upload it with its traces.
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: external ?? `http://127.0.0.1:${port}`,
     channel: "chrome",

@@ -257,6 +257,7 @@ tsconfig.json            tsc settings for game/js
 vitest.config.js         Vitest, with the coverage scope and its 80% thresholds
 lefthook.yml             the git pre-commit hook: format, lint rules, types, and gitleaks
 .claude/settings.json    Claude Code hooks: check:quick when Claude stops, and no edits to .env files
+.github/workflows/ci.yml CI on every push: gitleaks on the git history, then npm run check
 ```
 
 Adding Chapter 2 means adding `chapter-2.json` and one line in `chapters/index.json`.
@@ -747,6 +748,8 @@ Notes:
 `npm run check` runs Prettier, ESLint, tsc, ruff format, ruff check, ty, and gitleaks before `npm test`, and fails if any of them fails. `docs/TECH_STACK.md` says what each one checks. `npm test` also fails under 80% unit test coverage: pytest's line and branch coverage of `checker.py`, and Vitest's coverage of `game/js` and `game/worker`, leaving out `app.js`, `dom.js`, `editor.js`, `runner.js`, and the worker, which run only in the page and which the Playwright tests cover.
 
 Hooks run the checks without being asked. A git pre-commit hook (lefthook), installed by `npm install`, formats the staged files and runs the lint, type, and secret checks, but not the tests. Claude Code hooks run `npm run check:quick` when Claude finishes a turn and keep Claude from editing `.env` files. `tests/hooks/` tests the Claude Code hooks, and `docs/TECH_STACK.md` has the details.
+
+CI runs on every push to any branch (`.github/workflows/ci.yml`). gitleaks scans the git history first, then `npm run check` runs, with Playwright in the Google Chrome on GitHub's runner. A failed run uploads the Playwright report.
 
 | Criterion | Automated | Manual (not done yet) |
 | --- | --- | --- |
