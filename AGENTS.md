@@ -4,7 +4,7 @@
 
 * `docs/spec.md`: what Current is and does today: the problem, the constraints, the success criteria, the requirements, and the design. Read it first.
 * `docs/changes/<branch>/`: one folder for each change, named after its git branch, with the change's `intent.md` (what the change is for and its success criteria) and `plan.md` (how it gets built). Read only the current branch's folder (`git branch --show-current`). The other folders are history, and `spec.md` already describes what they built.
-* `docs/TECH_STACK.md`: the stack and the commands
+* `docs/TECH_STACK.md`: the stack, the commands, and the checks
 * `docs/STANDARDS.md`: the coding standards, for any code or tests you write
 * `.claude/skills/brand/SKILL.md` (the `brand` skill): the look and the tone, for any UI work or scholar-facing text
 * `docs/STATUS.md`: what's done so far
@@ -19,10 +19,13 @@
 * Scholar-facing text follows the tone and reading level in `docs/spec.md` (section 1.5 and R-38). Check it against the `brand` skill for tone.
 * When a change is done, update `docs/spec.md` so it describes the product as it then stands.
 
-## Tests
+## Checks and tests
 
-* Run `npm test` before calling a piece of work done. It must pass.
-* It runs every pytest, Vitest, and Playwright test, keeps going after a runner fails, ends with a pass or FAIL line for each runner, and exits with an error if any test failed. A stray `.only` fails the run.
-* It needs `npm install` (which copies Pyodide into `game/pyodide/`), uv, and Google Chrome. Playwright builds `dist/` and starts its own server.
+* Run `npm run check` before calling a piece of work done. It must pass.
+* It checks the formatting (Prettier, ruff format), the lint rules (ESLint, ruff check, and no function over a cyclomatic complexity of 15), the types (tsc, ty), and secrets (gitleaks), then runs `npm test`. It runs every step even if one fails, ends with a pass or FAIL line for each, and exits with an error if any failed.
+* `npm run check:quick` runs the same checks without the Playwright tests, for a faster run while you work. `npm run format` fixes the formatting.
+* Fix what a check finds in the code, not in its rules. A rule that doesn't suit the project goes to Jeff before it's turned off or loosened, and so does a disable or ignore comment on a single line.
+* `npm test` runs every pytest, Vitest, and Playwright test, keeps going after a runner fails, ends with a pass or FAIL line for each runner, and exits with an error if any test failed. A stray `.only` fails the run, and so does unit test coverage under 80%.
+* They need `npm install` (which copies Pyodide into `game/pyodide/`), uv, and Google Chrome, and `npm run check` also needs gitleaks (`brew install gitleaks`). Playwright builds `dist/` and starts its own server.
 
 Update `docs/STATUS.md` when you finish a piece of work.

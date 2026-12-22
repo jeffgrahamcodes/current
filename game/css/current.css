@@ -20,12 +20,12 @@
 :root {
   /* Palette (brand skill). The hex values are estimates to check against the DPA brand file. */
   --green: #377421;
-  --gold: #FFD966;
+  --gold: #ffd966;
   --navy: #243247;
-  --grey: #D9D9D9;
-  --white: #FFFFFF;
-  --light-page: #F4F4F4;
-  --dark-panel: #2E3E57;
+  --grey: #d9d9d9;
+  --white: #ffffff;
+  --light-page: #f4f4f4;
+  --dark-panel: #2e3e57;
 
   --sans: Arial, Arimo, "Liberation Sans", Helvetica, sans-serif;
   --mono: "JetBrains Mono", Cousine, monospace;
@@ -101,11 +101,21 @@ h4 {
   margin: 0;
   line-height: 1.25;
 }
-h1 { font-size: 1.75rem; }
-h2 { font-size: 1.125rem; }
-h3 { font-size: 1.125rem; }
-h4 { font-size: 1rem; }
-p { margin: 0; }
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.125rem;
+}
+h3 {
+  font-size: 1.125rem;
+}
+h4 {
+  font-size: 1rem;
+}
+p {
+  margin: 0;
+}
 ul,
 ol {
   margin: 0;
@@ -377,10 +387,18 @@ div.stop-card {
   margin: 0 auto;
   padding: 0 1.5rem 1.5rem;
 }
-.task { grid-area: task; }
-.task h2 { margin-top: 0.5rem; }
-.work { grid-area: work; }
-.hints { grid-area: hints; }
+.task {
+  grid-area: task;
+}
+.task h2 {
+  margin-top: 0.5rem;
+}
+.work {
+  grid-area: work;
+}
+.hints {
+  grid-area: hints;
+}
 
 .panel {
   min-width: 0;

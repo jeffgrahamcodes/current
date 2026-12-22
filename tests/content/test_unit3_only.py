@@ -56,9 +56,13 @@ def unit3_problems(source):
                     problems.append(f"line {node.lineno}: uses keyword arguments")
             if isinstance(node, ast.Constant) and not isinstance(node.value, (str, int, float)):
                 problems.append(f"line {node.lineno}: constant {node.value!r}")
-            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-                if node.id not in assigned and node.id not in ALLOWED_CALLS:
-                    problems.append(f"line {node.lineno}: uses {node.id} before setting it")
+            if (
+                isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Load)
+                and node.id not in assigned
+                and node.id not in ALLOWED_CALLS
+            ):
+                problems.append(f"line {node.lineno}: uses {node.id} before setting it")
         if isinstance(statement, ast.Assign):
             for target in statement.targets:
                 if isinstance(target, ast.Name):

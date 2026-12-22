@@ -7,9 +7,8 @@ Programs live in tests/fixtures/error-programs.json, shared with the Pyodide par
 import json
 from pathlib import Path
 
-import pytest
-
 import checker
+import pytest
 
 FIXTURES = json.loads((Path(__file__).parents[1] / "fixtures" / "error-programs.json").read_text())
 
@@ -50,6 +49,7 @@ def test_quote_and_paren_and_name_and_mix_and_text_math_have_two_programs_each()
 
 # Rule order (R-16).
 
+
 def by_id(name):
     return next(p for p in FIXTURES if p["id"] == name)
 
@@ -69,6 +69,7 @@ def test_int_of_empty_gets_int_blank_not_int_text():
 
 # R-17: an error not on the list gets Debug First with Python's raw last line.
 
+
 def test_unknown_error_gets_debug_first_with_the_raw_line():
     error = run_fixture(by_id("debug-first-attribute"))
     assert error["rule"] == "debug-first"
@@ -77,6 +78,7 @@ def test_unknown_error_gets_debug_first_with_the_raw_line():
 
 
 # Spec 4.2: text keeps Python's "Did you mean" suggestion.
+
 
 def test_name_error_text_keeps_did_you_mean():
     error = run_fixture(by_id("name-typo"))

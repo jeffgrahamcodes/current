@@ -40,6 +40,7 @@ def power(prompt_rooms='"How many rooms? "', lights_line='print("Lights to check
 
 # The nine cases in spec 4.3.
 
+
 def test_trailing_spaces_pass():
     assert check(power(lights_line='print("Lights to check: " + str(lights) + "   ")'))["passed"]
 
@@ -100,12 +101,14 @@ def test_lines_in_the_opposite_order_do_not_pass():
 
 # INT-03: any prompt wording passes.
 
+
 def test_three_prompt_wordings_all_pass():
     for prompt in ['"How many rooms? "', '"Rooms: "', '""']:
         assert check(power(prompt_rooms=prompt))["passed"], prompt
 
 
 # R-11: spaces at the start of a line, capitals, and punctuation still count.
+
 
 def test_a_space_at_the_start_of_a_line_counts():
     result = check(power(lights_line='print(" Lights to check:", lights)'))
@@ -129,6 +132,7 @@ def test_a_period_after_a_comma_space_counts():
 
 # INT-03: hard-coded set 1 lines without reading input don't pass, on set 2.
 
+
 def test_hard_coding_set_1_without_reading_input_does_not_pass():
     code = 'print("Crew member: Jordan")\nprint("Status: ready")'
     result = check(code, CREW_SETS)
@@ -137,6 +141,7 @@ def test_hard_coding_set_1_without_reading_input_does_not_pass():
 
 
 # R-13: Check stops at the first set that doesn't pass and returns what the page shows.
+
 
 def test_check_stops_at_the_first_set_that_does_not_pass():
     code = 'rooms = input()\nper_room = input()\nprint("Lights to check: 12")\nprint("Batteries needed: 24")'

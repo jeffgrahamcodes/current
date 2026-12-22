@@ -1,6 +1,14 @@
 // INT-02: code that loops forever stops within 5 seconds, and the page stays usable.
 import { expect, test } from "./fixtures.js";
-import { answersBox, keeperBox, openCheckpoint, outputPanel, readStopwatch, startStopwatch, writeCode } from "./helpers.js";
+import {
+  answersBox,
+  keeperBox,
+  openCheckpoint,
+  outputPanel,
+  readStopwatch,
+  startStopwatch,
+  writeCode,
+} from "./helpers.js";
 
 const TIMEOUT_LINE = "I stopped your code after about 5 seconds.";
 

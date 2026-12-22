@@ -1,0 +1,6 @@
+# Prettier formats the game's code, tests, scripts, and config files. Docs and lock files are left alone.
+docs/
+.claude/
+*.md
+package-lock.json
+uv.lock

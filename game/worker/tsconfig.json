@@ -1,0 +1,11 @@
+{
+  // The worker runs without a page, so it gets the worker types instead of the DOM's.
+  // It imports Pyodide's own JavaScript, which tsc would check too, so here tsc checks
+  // only the files that start with // @ts-check.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "checkJs": false,
+    "lib": ["es2023", "webworker"]
+  },
+  "include": ["."]
+}

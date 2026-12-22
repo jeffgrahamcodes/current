@@ -43,7 +43,13 @@ export function progressSummary({ chapters, state, date, ui }) {
     for (const cp of checkpoints) {
       const status = ui[STATUS_KEYS[states.get(cp.id)]];
       if (passed.includes(cp)) {
-        lines.push(text("summary.checkpoint_points", { title: cp.title, status, points: chapterState.checkpoints[cp.id].points }));
+        lines.push(
+          text("summary.checkpoint_points", {
+            title: cp.title,
+            status,
+            points: chapterState.checkpoints[cp.id].points,
+          }),
+        );
       } else {
         lines.push(text("summary.checkpoint", { title: cp.title, status }));
       }

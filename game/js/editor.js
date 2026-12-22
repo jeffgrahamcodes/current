@@ -5,7 +5,7 @@ import { h } from "./dom.js";
 
 const INDENT = "    ";
 
-export function createEditor({ id, label, note, value = "", minRows = 6, onChange = () => {}, onRun = () => {} }) {
+export function createEditor({ id, label, note, value = "", minRows = 6, onChange, onRun }) {
   const noteId = `${id}-note`;
   const gutter = h("div", { class: "gutter", "aria-hidden": "true" });
   const textarea = h("textarea", {
@@ -55,7 +55,10 @@ export function createEditor({ id, label, note, value = "", minRows = 6, onChang
       insert(INDENT);
       return;
     }
-    const next = block.split("\n").map((line) => INDENT + line).join("\n");
+    const next = block
+      .split("\n")
+      .map((line) => INDENT + line)
+      .join("\n");
     textarea.setSelectionRange(from, to);
     insert(next);
     textarea.setSelectionRange(from, from + next.length);
@@ -87,7 +90,7 @@ export function createEditor({ id, label, note, value = "", minRows = 6, onChang
     }
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      onRun();
+      onRun?.();
       return;
     }
     if (event.key === "Tab" && !released && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -100,7 +103,7 @@ export function createEditor({ id, label, note, value = "", minRows = 6, onChang
   });
   textarea.addEventListener("input", () => {
     refresh();
-    onChange(textarea.value);
+    onChange?.(textarea.value);
   });
 
   refresh();

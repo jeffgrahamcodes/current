@@ -4,7 +4,16 @@ import { h, inline } from "./dom.js";
 import { createEditor } from "./editor.js";
 import { currentStep, loadChapters, markLessonDone, newChapterState, stepStates } from "./engine.js";
 import { keeperMessage } from "./keeper.js";
-import { afterCheck, hintsOpen, isRepeat, newRecord, openHint, solutionOpen, totalPoints, viewSolution } from "./progress.js";
+import {
+  afterCheck,
+  hintsOpen,
+  isRepeat,
+  newRecord,
+  openHint,
+  solutionOpen,
+  totalPoints,
+  viewSolution,
+} from "./progress.js";
 import { createRunner } from "./runner.js";
 import { decodeSaveCode, isValidState } from "./savecode.js";
 import { createStore } from "./storage.js";
@@ -307,12 +316,19 @@ function renderRoute(chapter, currentId) {
       step.state === "earned" || step.state === "reviewed"
         ? t("route.points", { status, points: saved.checkpoints[step.id].points })
         : status;
-    const content = [h("span", { class: "stop-name", text: name }), " ", h("span", { class: "stop-state", text: stateText })];
+    const content = [
+      h("span", { class: "stop-name", text: name }),
+      " ",
+      h("span", { class: "stop-state", text: stateText }),
+    ];
     const isCurrent = step.id === currentId;
     const card =
       step.state === "locked"
         ? h("div", { class: "stop-card", "aria-disabled": "true" }, content)
-        : button("", "stop", () => go(chapter, step.id), { class: "stop-card", "aria-current": isCurrent ? "step" : null });
+        : button("", "stop", () => go(chapter, step.id), {
+            class: "stop-card",
+            "aria-current": isCurrent ? "step" : null,
+          });
     if (step.state !== "locked") card.replaceChildren(...content);
     const classes = ["stop", `is-${step.state}`];
     if (isCurrent) classes.push("is-current");
@@ -365,7 +381,14 @@ function showKeeper(error) {
     h("span", { id: "keeper-label", class: "keeper-label", text: t("keeper.label") }),
     h("p", { class: "keeper-text" }, inline(message.text)),
   );
-  if (message.steps.length) box.append(h("ol", { class: "debug-first" }, message.steps.map((s) => h("li", { text: s }))));
+  if (message.steps.length)
+    box.append(
+      h(
+        "ol",
+        { class: "debug-first" },
+        message.steps.map((s) => h("li", { text: s })),
+      ),
+    );
   if (message.line != null) box.append(h("p", { class: "where", text: t("keeper.where", { line: message.line }) }));
   if (message.raw) box.append(h("code", { class: "raw", text: message.raw }));
   box.hidden = false;
@@ -424,14 +447,29 @@ function codeWork({ chapter, step, code, answers, actions, extra = [], note }) {
   refs.answers = answersBox;
   refs.outputNote = h("span", { class: "note" });
   refs.output = h("pre", { class: "terminal output", role: "log", "aria-labelledby": "output-title", tabindex: "0" });
-  refs.result = h("section", { class: "result stack", "aria-label": t("result.label"), "aria-live": "polite", hidden: true });
-  refs.keeper = h("section", { class: "keeper stack", "aria-labelledby": "keeper-label", "aria-live": "polite", hidden: true });
+  refs.result = h("section", {
+    class: "result stack",
+    "aria-label": t("result.label"),
+    "aria-live": "polite",
+    hidden: true,
+  });
+  refs.keeper = h("section", {
+    class: "keeper stack",
+    "aria-labelledby": "keeper-label",
+    "aria-live": "polite",
+    hidden: true,
+  });
 
   const section = h(
     "section",
     { class: "panel work stack", "aria-label": t("work.label") },
     editor.element,
-    h("div", { class: "field" }, h("label", { class: "field-label", for: "answers", text: t("answers.label") }), answersBox),
+    h(
+      "div",
+      { class: "field" },
+      h("label", { class: "field-label", for: "answers", text: t("answers.label") }),
+      answersBox,
+    ),
     h("div", { class: "actions" }, buttons, extra, h("span", { class: "note", text: note })),
     refs.result,
     h(
@@ -488,12 +526,24 @@ function showLesson(chapter, step) {
     extra: [button(t("button.reset"), "secondary", () => resetExample(chapter, step))],
     note: t("lesson.actions_note"),
   });
-  work.section.append(h("div", { class: "actions next-row" }, button(t("button.next"), "primary", () => nextFromLesson(chapter, step))));
+  work.section.append(
+    h(
+      "div",
+      { class: "actions next-row" },
+      button(t("button.next"), "primary", () => nextFromLesson(chapter, step)),
+    ),
+  );
   const text = h(
     "section",
     { class: "panel task stack", "aria-labelledby": "step-title" },
     h("h1", { id: "step-title", tabindex: "-1", text: t("lesson.heading", { n, title: step.title }) }),
-    n === 1 ? h("div", { class: "story stack" }, chapter.intro.map((p) => h("p", {}, inline(p)))) : null,
+    n === 1
+      ? h(
+          "div",
+          { class: "story stack" },
+          chapter.intro.map((p) => h("p", {}, inline(p))),
+        )
+      : null,
     step.body.map((p) => h("p", {}, inline(p))),
     h("h2", { text: t("lesson.try_this") }),
     h("p", {}, inline(step.try_this)),
@@ -516,7 +566,8 @@ function nextFromLesson(chapter, step) {
   const index = chapter.steps.indexOf(step);
   const next = chapter.steps[index + 1]?.id ?? "journal";
   const states = stepStates(chapter, chapterState(chapter));
-  const target = states.find((s) => s.id === next)?.state === "locked" ? currentStep(chapter, chapterState(chapter)) : next;
+  const target =
+    states.find((s) => s.id === next)?.state === "locked" ? currentStep(chapter, chapterState(chapter)) : next;
   go(chapter, target);
 }
 
@@ -609,7 +660,13 @@ function nearView(expected, near) {
     h("p", { class: "near-label", text: t("result.near_expected") }),
     h("pre", { class: "terminal near-line", tabindex: "0" }, expected),
     h("p", { class: "near-label", text: t("result.near_got") }),
-    h("pre", { class: "terminal near-line", tabindex: "0" }, near.line, "\n", h("span", { class: "caret", text: " ".repeat(near.at) + "^" })),
+    h(
+      "pre",
+      { class: "terminal near-line", tabindex: "0" },
+      near.line,
+      "\n",
+      h("span", { class: "caret", text: " ".repeat(near.at) + "^" }),
+    ),
   );
 }
 
@@ -627,7 +684,14 @@ function showCheckResult(chapter, step, result, { repeat, before, after }) {
     else message = t("result.earned", { points: after.points });
     box.append(h("p", { text: message }));
     const next = nextStepAfter(chapter, step);
-    if (next) box.append(h("div", { class: "actions" }, button(t("result.next"), "primary", () => go(chapter, next))));
+    if (next)
+      box.append(
+        h(
+          "div",
+          { class: "actions" },
+          button(t("result.next"), "primary", () => go(chapter, next)),
+        ),
+      );
     return;
   }
 
@@ -640,7 +704,11 @@ function showCheckResult(chapter, step, result, { repeat, before, after }) {
   if (repeat) box.append(h("p", { class: "note repeat", text: t("result.repeat") }));
   if (!shown || shown.error) return;
 
-  box.append(lineList("result.answers", shown.answers), lineList("result.expected", shown.expected), lineList("result.got", shown.got));
+  box.append(
+    lineList("result.answers", shown.answers),
+    lineList("result.expected", shown.expected),
+    lineList("result.got", shown.got),
+  );
   if (shown.missing != null) {
     box.append(h("p", {}, t("result.missing"), " ", h("code", { class: "missing", text: shown.missing })));
   }
@@ -656,7 +724,9 @@ function renderHints(chapter, step, { focusNewest = false } = {}) {
   if (cp.hintsOpened > 0) {
     const items = step.hints
       .slice(0, cp.hintsOpened)
-      .map((hint, index) => h("li", { tabindex: "-1" }, h("strong", { text: t("hints.item", { n: index + 1 }) }), " ", inline(hint)));
+      .map((hint, index) =>
+        h("li", { tabindex: "-1" }, h("strong", { text: t("hints.item", { n: index + 1 }) }), " ", inline(hint)),
+      );
     panel.append(h("ul", { class: "hint-list" }, items));
     if (focusNewest) items.at(-1).focus();
   }
@@ -669,10 +739,18 @@ function renderHints(chapter, step, { focusNewest = false } = {}) {
     );
   }
   if (!cp.passed && solutionOpen(cp) && !cp.solutionViewed) {
-    panel.append(button(t("solution.button"), "secondary", (event) => openSolutionDialog(chapter, step, event.currentTarget)));
+    panel.append(
+      button(t("solution.button"), "secondary", (event) => openSolutionDialog(chapter, step, event.currentTarget)),
+    );
   }
   if (cp.solutionViewed) panel.append(solutionView(step));
-  panel.append(h("p", {}, button(t("points.link"), "link", (event) => openPoints(event.currentTarget))));
+  panel.append(
+    h(
+      "p",
+      {},
+      button(t("points.link"), "link", (event) => openPoints(event.currentTarget)),
+    ),
+  );
 }
 
 function solutionView(step) {
@@ -682,7 +760,11 @@ function solutionView(step) {
     h("h3", { id: "solution-title", tabindex: "-1", text: t("solution.title") }),
     h("p", { class: "note", text: t("solution.read_only") }),
     h("pre", { class: "terminal", tabindex: "0" }, step.solution.code.join("\n")),
-    h("ul", {}, step.solution.notes.map((note) => h("li", {}, inline(note)))),
+    h(
+      "ul",
+      {},
+      step.solution.notes.map((note) => h("li", {}, inline(note))),
+    ),
   );
 }
 
@@ -710,7 +792,11 @@ function showJournal(chapter) {
       h("h1", { id: "step-title", tabindex: "-1", text: t("journal.heading") }),
       h("p", { text: t("journal.note") }),
       fields,
-      h("div", { class: "actions" }, button(t("journal.finish"), "primary", () => showComplete(chapter))),
+      h(
+        "div",
+        { class: "actions" },
+        button(t("journal.finish"), "primary", () => showComplete(chapter)),
+      ),
     ),
   );
   mount(chapter, "journal", main);
@@ -728,7 +814,11 @@ function showComplete(chapter) {
       h("h1", { id: "step-title", tabindex: "-1", text: t("complete.heading", { number: chapter.number }) }),
       h("p", { class: "complete-points", text: t("complete.points", { points: totalPoints(chapterState(chapter)) }) }),
       chapter.outro.map((p) => h("p", {}, inline(p))),
-      h("div", { class: "actions" }, button(t("complete.copy"), "primary btn-large", (event) => copyProgress(event.currentTarget))),
+      h(
+        "div",
+        { class: "actions" },
+        button(t("complete.copy"), "primary btn-large", (event) => copyProgress(event.currentTarget)),
+      ),
       h("p", { class: "note", text: t("complete.copy_note") }),
     ),
   );
@@ -802,7 +892,9 @@ function openPoints(opener) {
       h(
         "ul",
         { class: "points-table" },
-        ["points.first", "points.later", "points.bonus", "points.solution", "points.try", "points.repeat"].map((key) => h("li", { text: t(key) })),
+        ["points.first", "points.later", "points.bonus", "points.solution", "points.try", "points.repeat"].map((key) =>
+          h("li", { text: t(key) }),
+        ),
       ),
       h("p", { text: t("points.motivation") }),
       h("div", { class: "actions" }, button(t("dialog.close"), "secondary", close)),
@@ -865,7 +957,13 @@ function openSaveCode(opener) {
     opener,
     build: (close) => {
       let decoded = null;
-      const box = h("textarea", { id: "save-code-box", rows: "5", spellcheck: "false", autocapitalize: "off", autocomplete: "off" });
+      const box = h("textarea", {
+        id: "save-code-box",
+        rows: "5",
+        spellcheck: "false",
+        autocapitalize: "off",
+        autocomplete: "off",
+      });
       const message = h("p", { class: "dialog-message", role: "alert" });
       const form = h(
         "div",
@@ -963,6 +1061,10 @@ async function copyProgress(opener) {
 
 // ---------------------------------------------------------------- Start
 
-[ui, keeper, chapters] = await Promise.all([getJson("text/ui.json"), getJson("text/keeper.json"), loadChapters(getJson)]);
+[ui, keeper, chapters] = await Promise.all([
+  getJson("text/ui.json"),
+  getJson("text/keeper.json"),
+  loadChapters(getJson),
+]);
 document.body.append(toast);
 showStart();

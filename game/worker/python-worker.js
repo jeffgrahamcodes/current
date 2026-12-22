@@ -1,3 +1,4 @@
+// @ts-check
 // The Python worker: loads Pyodide and checker.py from the game's own site and runs
 // student code, so the page's main thread never runs Python (R-04). Messages: spec 4.1.
 import { loadPyodide } from "../pyodide/0.26.4/pyodide.mjs";

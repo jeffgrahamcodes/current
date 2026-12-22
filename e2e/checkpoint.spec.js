@@ -38,7 +38,9 @@ test("twenty Trys show no hint button and change no points (R-10, R-19)", async 
   await expect(page.getByText("From Try. Try never counts as a Check.")).toBeVisible();
 });
 
-test("no hint shows before a Check, and after a Check that doesn't pass each click shows one more (R-19)", async ({ page }) => {
+test("no hint shows before a Check, and after a Check that doesn't pass each click shows one more (R-19)", async ({
+  page,
+}) => {
   await expect(page.getByText("Hints show up here if a Check doesn't pass.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Show a hint/ })).toHaveCount(0);
   await expect(page.getByRole("listitem").filter({ hasText: /^Hint 1/ })).toHaveCount(0);
@@ -55,15 +57,23 @@ test("no hint shows before a Check, and after a Check that doesn't pass each cli
   await expect(page.getByText("A comma in print() puts one space between the parts.", { exact: false })).toBeVisible();
 });
 
-test("a Check that doesn't pass shows the answers, the expected lines, the scholar's lines, the missing line, and the near match (R-13)", async ({ page }) => {
+test("a Check that doesn't pass shows the answers, the expected lines, the scholar's lines, the missing line, and the near match (R-13)", async ({
+  page,
+}) => {
   await writeCode(page, NOT_QUITE);
   await check(page);
   const result = resultBox(page);
   await expect(result.getByRole("heading", { name: "Not yet" })).toBeVisible();
   await expect(result).toContainText("Answer set 1 of 3 didn't match.");
   await expect(result.getByRole("list", { name: "Answers it used" })).toHaveText("Jordan");
-  await expect(result.getByRole("list", { name: "Lines the Check looks for" }).getByRole("listitem")).toHaveText(["Crew member: Jordan", "Status: ready"]);
-  await expect(result.getByRole("list", { name: "Lines your code printed" }).getByRole("listitem")).toHaveText(["Crew member:Jordan", "Status: ready"]);
+  await expect(result.getByRole("list", { name: "Lines the Check looks for" }).getByRole("listitem")).toHaveText([
+    "Crew member: Jordan",
+    "Status: ready",
+  ]);
+  await expect(result.getByRole("list", { name: "Lines your code printed" }).getByRole("listitem")).toHaveText([
+    "Crew member:Jordan",
+    "Status: ready",
+  ]);
   await expect(result).toContainText("First line it couldn't find:");
   await expect(result.locator(".missing")).toHaveText("Crew member: Jordan");
   await expect(result.locator(".near")).toContainText("Crew member:Jordan");
@@ -79,14 +89,18 @@ test("a Check that hits an error lets Keeper explain it (R-13)", async ({ page }
   await expect(keeperBox(page)).toContainText("Python doesn't know the name nme on line 2.");
 });
 
-test("checking unchanged code shows the same result with a note, and the count doesn't change (R-41)", async ({ page }) => {
+test("checking unchanged code shows the same result with a note, and the count doesn't change (R-41)", async ({
+  page,
+}) => {
   await writeCode(page, NOT_QUITE);
   await check(page);
   await expect(resultBox(page)).not.toContainText("doesn't count again");
   await editor_append_blank_lines(page);
   for (let i = 0; i < 3; i++) {
     await check(page);
-    await expect(resultBox(page)).toContainText("This code is the same as your last Check, so this Check doesn't count again.");
+    await expect(resultBox(page)).toContainText(
+      "This code is the same as your last Check, so this Check doesn't count again.",
+    );
     await expect(resultBox(page)).toContainText("Answer set 1 of 3 didn't match.");
   }
   await expect(page.getByRole("button", { name: /worked solution/ })).toHaveCount(0);
@@ -97,7 +111,9 @@ async function editor_append_blank_lines(page) {
   await writeCode(page, [...NOT_QUITE.map((line) => line + "   "), "", ""]);
 }
 
-test("after three Checks that don't pass, the worked solution opens with a warning, and a passing Check marks it Reviewed (R-20, R-15)", async ({ page }) => {
+test("after three Checks that don't pass, the worked solution opens with a warning, and a passing Check marks it Reviewed (R-20, R-15)", async ({
+  page,
+}) => {
   for (const line of ['print("one")', 'print("two")', 'print("three")']) {
     await writeCode(page, [line]);
     await check(page);
@@ -115,7 +131,10 @@ test("after three Checks that don't pass, the worked solution opens with a warni
   await expect(page.getByRole("region", { name: "Worked solution" })).toHaveCount(0);
 
   await open.click();
-  await page.getByRole("dialog", { name: "Open the worked solution?" }).getByRole("button", { name: "Open the solution" }).click();
+  await page
+    .getByRole("dialog", { name: "Open the worked solution?" })
+    .getByRole("button", { name: "Open the solution" })
+    .click();
   const solution = page.getByRole("region", { name: "Worked solution" });
   await expect(solution).toContainText('print("Crew member:", name)');
   await expect(solution.locator("textarea, [contenteditable='true']")).toHaveCount(0);
@@ -125,7 +144,9 @@ test("after three Checks that don't pass, the worked solution opens with a warni
   await check(page);
   await expect(resultBox(page).getByRole("heading", { name: "Check passed" })).toBeVisible();
   await expect(resultBox(page)).toContainText("This checkpoint is marked Reviewed. It earns 0 Pioneer Points.");
-  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText("Reviewed, 0 points");
+  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText(
+    "Reviewed, 0 points",
+  );
   await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 2" })).toContainText("Open");
   await expect(pointsChip(page)).toHaveText("Pioneer Points 0");
 });
@@ -183,7 +204,9 @@ async function waitForCheckToEnd(page) {
   await expect(page.getByRole("button", { name: "Check", exact: true })).toBeEnabled({ timeout: 60_000 });
 }
 
-test("a hint opened while a Check runs stays open after the Check ends, and counts for points (R-19, INT-05)", async ({ page }) => {
+test("a hint opened while a Check runs stays open after the Check ends, and counts for points (R-19, INT-05)", async ({
+  page,
+}) => {
   await writeCode(page, NOT_QUITE);
   await check(page);
   await startLongCheck(page);
@@ -203,14 +226,19 @@ test("a hint opened while a Check runs stays open after the Check ends, and coun
   await expect(pointsChip(page)).toHaveText("Pioneer Points 5");
 });
 
-test("the worked solution opened while a Check runs stays open, and passing marks it Reviewed (R-20, INT-05)", async ({ page }) => {
+test("the worked solution opened while a Check runs stays open, and passing marks it Reviewed (R-20, INT-05)", async ({
+  page,
+}) => {
   for (const line of ['print("one")', 'print("two")', 'print("three")']) {
     await writeCode(page, [line]);
     await check(page);
   }
   await startLongCheck(page);
   await page.getByRole("button", { name: "See the worked solution" }).click();
-  await page.getByRole("dialog", { name: "Open the worked solution?" }).getByRole("button", { name: "Open the solution" }).click();
+  await page
+    .getByRole("dialog", { name: "Open the worked solution?" })
+    .getByRole("button", { name: "Open the solution" })
+    .click();
   const solution = page.getByRole("region", { name: "Worked solution" });
   await expect(solution).toBeVisible();
   await expectStillRunning(page);
@@ -222,19 +250,25 @@ test("the worked solution opened while a Check runs stays open, and passing mark
   await writeCode(page, SOLUTIONS.c1);
   await check(page);
   await expect(resultBox(page)).toContainText("This checkpoint is marked Reviewed. It earns 0 Pioneer Points.");
-  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText("Reviewed, 0 points");
+  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText(
+    "Reviewed, 0 points",
+  );
   await expect(pointsChip(page)).toHaveText("Pioneer Points 0");
 });
 
 test("a Check still counts when the scholar moves to another step while it runs (INT-05)", async ({ page }) => {
   await startLongCheck(page);
-  await stepRow(page).getByRole("button", { name: /Lesson 1/ }).click();
+  await stepRow(page)
+    .getByRole("button", { name: /Lesson 1/ })
+    .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lesson 1: Say it with print");
   await expectStillRunning(page);
 
   // Python is ready again once the Check has timed out and the worker has restarted.
   await waitForPython(page);
-  await stepRow(page).getByRole("button", { name: /Checkpoint 1/ }).click();
+  await stepRow(page)
+    .getByRole("button", { name: /Checkpoint 1/ })
+    .click();
   await expect(page.getByRole("button", { name: "Show a hint (1 of 3)" })).toBeVisible();
   await page.waitForTimeout(1_000);
   expect((await readSaved(page)).chapters.ch1.checkpoints.c1).toMatchObject({ failedChecks: 1, passed: false });

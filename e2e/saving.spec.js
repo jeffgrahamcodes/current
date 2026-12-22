@@ -26,7 +26,9 @@ async function copySummary(page, context) {
   return page.evaluate(() => navigator.clipboard.readText());
 }
 
-test("after a refresh, code, answers, lesson progress, checkpoint records, points, and theme are back (R-24)", async ({ page }) => {
+test("after a refresh, code, answers, lesson progress, checkpoint records, points, and theme are back (R-24)", async ({
+  page,
+}) => {
   await openCheckpoint(page, 1);
   await writeCode(page, ['name = input("Name: ")', 'print("Crew member:" + name)']);
   await page.getByRole("button", { name: "Check", exact: true }).click();
@@ -52,19 +54,30 @@ test("after a refresh, code, answers, lesson progress, checkpoint records, point
   await expect(answersBox(page)).toHaveValue("Sam\nthe radio");
   await expect(pointsChip(page)).toHaveText("Pioneer Points 7");
   await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Lesson 3" })).toContainText("Done");
-  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText("Earned, 7 points");
+  await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText(
+    "Earned, 7 points",
+  );
 
-  await stepRow(page).getByRole("button", { name: /Checkpoint 1/ }).click();
+  await stepRow(page)
+    .getByRole("button", { name: /Checkpoint 1/ })
+    .click();
   await expect(editor(page)).toHaveValue(SOLUTIONS.c1.join("\n"));
   const saved = await readSaved(page);
   expect(saved.chapters.ch1.checkpoints.c1).toMatchObject({ failedChecks: 1, passed: true, points: 7, hintsOpened: 0 });
 });
 
 test("journal answers save as the scholar types and can be left blank (R-23)", async ({ page, context }) => {
-  await seed(page, chapterState({ checkpoints: { c1: passed(10), c2: passed(7), c3: passed(0, { solutionViewed: true, failedChecks: 3 }) } }));
+  await seed(
+    page,
+    chapterState({
+      checkpoints: { c1: passed(10), c2: passed(7), c3: passed(0, { solutionViewed: true, failedChecks: 3 }) },
+    }),
+  );
   await page.getByRole("button", { name: "Keep going" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Crew journal");
-  const first = page.getByLabel("Think about a time today when your code didn't do what you wanted. What did you try first?");
+  const first = page.getByLabel(
+    "Think about a time today when your code didn't do what you wanted. What did you try first?",
+  );
   await first.fill("I read Keeper's line and fixed the quote.");
   await page.waitForTimeout(SAVE_WAIT);
   await page.reload();
@@ -74,7 +87,9 @@ test("journal answers save as the scholar types and can be left blank (R-23)", a
   await page.getByRole("button", { name: "Finish chapter" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Chapter 1 complete");
   await expect(page.getByText("You earned 17 Pioneer Points in this chapter.")).toBeVisible();
-  await expect(page.getByText("The doors are open, and the crew knows what to fix next.", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("The doors are open, and the crew knows what to fix next.", { exact: false }),
+  ).toBeVisible();
 
   const summary = await copySummary(page, context);
   expect(summary).toContain("> I read Keeper's line and fixed the quote.");
@@ -107,12 +122,22 @@ test("with the clipboard blocked, the summary shows selected with Press Ctrl+C t
   expect(selected).toBe(true);
 });
 
-test("a save code copied in one browser profile restores everything in a fresh one (R-26)", async ({ page, context, browser, baseURL, guard }) => {
+test("a save code copied in one browser profile restores everything in a fresh one (R-26)", async ({
+  page,
+  context,
+  browser,
+  baseURL,
+  guard,
+}) => {
   await seed(
     page,
     chapterState({
       editors: { c3: { code: 'rooms = int(input("How many rooms? "))', answers: "5\n2" } },
-      checkpoints: { c1: passed(10), c2: passed(7, { failedChecks: 1, lastFailedHash: "0a1b2c3d" }), c3: record({ failedChecks: 2, lastFailedHash: "12345678", hintsOpened: 1 }) },
+      checkpoints: {
+        c1: passed(10),
+        c2: passed(7, { failedChecks: 1, lastFailedHash: "0a1b2c3d" }),
+        c3: record({ failedChecks: 2, lastFailedHash: "12345678", hintsOpened: 1 }),
+      },
       journal: { j1: "Notes with accents: é ñ" },
     }),
   );
@@ -141,7 +166,9 @@ test("a save code copied in one browser profile restores everything in a fresh o
   await fresh.close();
 });
 
-test("on a device that has progress, a save code asks first, and a bad code changes nothing (R-26)", async ({ page }) => {
+test("on a device that has progress, a save code asks first, and a bad code changes nothing (R-26)", async ({
+  page,
+}) => {
   await seed(page, chapterState({ checkpoints: { c1: passed(10) } }));
   const before = await readSaved(page);
   await page.getByRole("button", { name: "Use a save code" }).click();
@@ -149,7 +176,9 @@ test("on a device that has progress, a save code asks first, and a bad code chan
 
   await dialog.getByLabel("Paste your save code").fill("CUR1.not-a-real-code.12345678");
   await dialog.getByRole("button", { name: "Load my progress" }).click();
-  await expect(dialog).toContainText("That save code didn't load. Copy the whole code, from CUR1 to the end, and paste it again.");
+  await expect(dialog).toContainText(
+    "That save code didn't load. Copy the whole code, from CUR1 to the end, and paste it again.",
+  );
   expect(await readSaved(page)).toEqual(before);
 
   const other = { format: 1, chapters: { ch1: { lessonsDone: ["l1"], editors: {}, checkpoints: {}, journal: {} } } };
@@ -198,7 +227,9 @@ test("with storage blocked, the game runs and shows the note (R-28)", async ({ p
     });
   });
   await page.goto("/");
-  await expect(page.getByText("This browser can't save your progress. Use Copy my progress before you close the page.")).toBeVisible();
+  await expect(
+    page.getByText("This browser can't save your progress. Use Copy my progress before you close the page."),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Start" }).click();
   await waitForPython(page);
   await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -207,12 +238,21 @@ test("with storage blocked, the game runs and shows the note (R-28)", async ({ p
   await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Lesson 1" })).toContainText("Done");
 });
 
-test("every visit opens on the start screen, which shows what's saved but never journal text (R-29)", async ({ page }) => {
+test("every visit opens on the start screen, which shows what's saved but never journal text (R-29)", async ({
+  page,
+}) => {
   await seed(
     page,
-    chapterState({ checkpoints: { c1: passed(10), c2: passed(7) }, journal: { j1: "A private thought about my code" } }),
+    chapterState({
+      checkpoints: { c1: passed(10), c2: passed(7) },
+      journal: { j1: "A private thought about my code" },
+    }),
   );
-  await expect(page.getByText("This Chromebook has saved progress: Chapter 1, 2 of 3 checkpoints, 17 Pioneer Points. Is this yours?")).toBeVisible();
+  await expect(
+    page.getByText(
+      "This Chromebook has saved progress: Chapter 1, 2 of 3 checkpoints, 17 Pioneer Points. Is this yours?",
+    ),
+  ).toBeVisible();
   for (const name of ["Keep going", "Start fresh", "Use a save code"]) {
     await expect(page.getByRole("button", { name })).toBeVisible();
   }
@@ -238,7 +278,10 @@ test("Start fresh while a Check runs leaves the device clear (R-27)", async ({ p
   await startLongCheck(page);
   await page.getByRole("button", { name: "More" }).click();
   await page.getByRole("button", { name: "Start fresh" }).click();
-  await page.getByRole("dialog", { name: "Start fresh?" }).getByRole("button", { name: "Clear this Chromebook" }).click();
+  await page
+    .getByRole("dialog", { name: "Start fresh?" })
+    .getByRole("button", { name: "Clear this Chromebook" })
+    .click();
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
   await expectStillRunning(page);
 
@@ -251,7 +294,9 @@ test("Start fresh while a Check runs leaves the device clear (R-27)", async ({ p
 
 test("a save code loaded while a Check runs keeps the restored progress (R-26)", async ({ page }) => {
   await startLongCheck(page);
-  const restored = chapterState({ checkpoints: { c1: record({ failedChecks: 2, lastFailedHash: "12345678", hintsOpened: 1 }) } });
+  const restored = chapterState({
+    checkpoints: { c1: record({ failedChecks: 2, lastFailedHash: "12345678", hintsOpened: 1 }) },
+  });
   const { encodeSaveCode } = await import("../game/js/savecode.js");
   await page.getByRole("button", { name: "More" }).click();
   await page.getByRole("button", { name: "Use a save code" }).click();

@@ -94,7 +94,7 @@ class _Output:
 def _scripted_input(answers, output, transcript):
     queue = [str(answer) for answer in answers]
 
-    def input(*args):  # noqa: A001 - stands in for the built-in input()
+    def input(*args):  # stands in for the built-in input()
         if len(args) > 1:
             raise TypeError(f"input expected at most 1 argument, got {len(args)}")
         prompt = str(args[0]) if args else ""
@@ -138,43 +138,59 @@ def classify_error(exc):
         return "too-much", {}
     if isinstance(exc, EOFError):
         return "eof-try", {}
-    if isinstance(exc, IndentationError):
-        return "indent", {}
     if isinstance(exc, SyntaxError):
-        message = exc.msg or ""
-        if "unterminated string literal" in message or "unterminated triple-quoted" in message:
-            return "quote", {}
-        if "was never closed" in message or "unmatched" in message:
-            return "paren", {}
-        return "syntax", {}
+        return _syntax_rule(exc), {}
     if isinstance(exc, NameError):
-        name = getattr(exc, "name", None)
-        if name is None:
-            found = re.search(r"name '([^']+)'", str(exc))
-            name = found.group(1) if found else ""
-        return "name", {"name": name}
-    if isinstance(exc, TypeError):
-        message = str(exc)
-        if "'str' and 'str'" in message or "can't multiply sequence by non-int of type 'str'" in message:
-            return "text-math", {}
-        if "can only concatenate str" in message:
-            return "mix", {}
-        if "unsupported operand" in message and "'str'" in message and ("'int'" in message or "'float'" in message):
-            return "mix", {}
-    if isinstance(exc, ValueError):
-        found = _INT_LITERAL.match(str(exc))
-        if found:
-            shown = found.group(1)
-            try:
-                value = ast.literal_eval(shown)
-            except (ValueError, SyntaxError):
-                value = None
-            if isinstance(value, str) and value.strip() == "":
-                return "int-blank", {}
-            return "int-text", {"value": shown}
+        return "name", {"name": _missing_name(exc)}
+    if isinstance(exc, TypeError) and (rule := _math_on_text_rule(str(exc))):
+        return rule, {}
+    if isinstance(exc, ValueError) and (found := _INT_LITERAL.match(str(exc))):
+        return _int_rule(found.group(1))
     if isinstance(exc, ZeroDivisionError):
         return "zero", {}
     return "debug-first", {}
+
+
+def _syntax_rule(exc):
+    if isinstance(exc, IndentationError):
+        return "indent"
+    message = exc.msg or ""
+    if "unterminated string literal" in message or "unterminated triple-quoted" in message:
+        return "quote"
+    if "was never closed" in message or "unmatched" in message:
+        return "paren"
+    return "syntax"
+
+
+def _missing_name(exc):
+    """The name Python couldn't find, read from the message when the error doesn't carry it."""
+    name = getattr(exc, "name", None)
+    if name is None:
+        found = re.search(r"name '([^']+)'", str(exc))
+        name = found.group(1) if found else ""
+    return name
+
+
+def _math_on_text_rule(message):
+    """text-math for math between two strings, mix for a string with a number, or None."""
+    if "'str' and 'str'" in message or "can't multiply sequence by non-int of type 'str'" in message:
+        return "text-math"
+    if "can only concatenate str" in message:
+        return "mix"
+    if "unsupported operand" in message and "'str'" in message and ("'int'" in message or "'float'" in message):
+        return "mix"
+    return None
+
+
+def _int_rule(shown):
+    """int-blank when int() got blank text, else int-text. shown is the text as Python's message quotes it."""
+    try:
+        value = ast.literal_eval(shown)
+    except (ValueError, SyntaxError):
+        value = None
+    if isinstance(value, str) and value.strip() == "":
+        return "int-blank", {}
+    return "int-text", {"value": shown}
 
 
 def _describe(exc):
@@ -205,7 +221,8 @@ def _run(code, answers):
     saved_stdout = sys.stdout
     sys.stdout = output
     try:
-        exec(compile(code, FILENAME, "exec"), namespace)
+        # Running scholar code is the checker's job. It runs in Pyodide in the browser, not on a server.
+        exec(compile(code, FILENAME, "exec"), namespace)  # noqa: S102
     except SystemExit:
         pass
     except BaseException as exc:  # noqa: BLE001 - every error goes to Keeper

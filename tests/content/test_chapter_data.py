@@ -27,6 +27,7 @@ def is_text_list(value):
 
 # Shape (spec 5.1).
 
+
 def test_every_file_in_the_index_exists():
     index = load_json(GAME / "chapters" / "index.json")
     assert index["chapters"], "the index lists no chapters"
@@ -83,6 +84,7 @@ def test_step_ids_are_unique(chapters):
 
 # Answer sets and reference solutions (R-12, INT-03).
 
+
 def test_each_checkpoint_has_at_least_2_sets_and_chapter_1_has_3(chapters):
     for chapter in chapters:
         for step in checkpoints(chapter):
@@ -116,6 +118,7 @@ def test_printing_set_1_lines_does_not_pass(chapters):
 
 # Examples (R-08, R-14).
 
+
 def test_each_lesson_example_runs_with_its_sample_answers(chapters):
     for chapter in chapters:
         for step in lessons(chapter):
@@ -144,6 +147,7 @@ def test_each_example_run_matches_the_reference_solution(chapters):
 
 
 # Hints, solutions, and the journal (R-19, R-20, R-23).
+
 
 def test_each_checkpoint_has_3_hints_and_a_worked_solution(chapters):
     for chapter in chapters:

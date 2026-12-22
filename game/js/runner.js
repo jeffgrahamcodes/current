@@ -6,12 +6,7 @@ export const TIME_LIMIT_MS = 4500;
 
 const TIMEOUT_ERROR = { type: "Timeout", message: "", line: null, rule: "timeout", detail: {}, text: null };
 
-export function createRunner({
-  workerUrl,
-  onState = () => {},
-  createWorker = defaultWorker,
-  timeLimit = TIME_LIMIT_MS,
-} = {}) {
+export function createRunner({ workerUrl, onState, createWorker = defaultWorker, timeLimit = TIME_LIMIT_MS }) {
   let worker = null;
   let state = "loading";
   let current = null;
@@ -19,7 +14,7 @@ export function createRunner({
 
   function setState(next) {
     state = next;
-    onState(next);
+    onState?.(next);
   }
 
   function start(loadingState) {

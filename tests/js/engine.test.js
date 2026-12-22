@@ -25,8 +25,12 @@ const passed = (extra = {}) => ({ ...newRecord(), passed: true, points: 10, ...e
 describe("unlocking (R-09)", () => {
   it("lists every step, then the journal", () => {
     expect(stepStates(CHAPTER, newChapterState()).map((s) => [s.id, s.kind])).toEqual([
-      ["l1", "lesson"], ["l2", "lesson"], ["l3", "lesson"],
-      ["c1", "checkpoint"], ["c2", "checkpoint"], ["c3", "checkpoint"],
+      ["l1", "lesson"],
+      ["l2", "lesson"],
+      ["l3", "lesson"],
+      ["c1", "checkpoint"],
+      ["c2", "checkpoint"],
+      ["c3", "checkpoint"],
       ["journal", "journal"],
     ]);
   });
@@ -71,7 +75,11 @@ describe("checkpoints open in order (R-15)", () => {
   });
 
   it("opens the next checkpoint after one is Reviewed", () => {
-    const state = { ...newChapterState(), lessonsDone, checkpoints: { c1: passed({ solutionViewed: true, points: 0 }) } };
+    const state = {
+      ...newChapterState(),
+      lessonsDone,
+      checkpoints: { c1: passed({ solutionViewed: true, points: 0 }) },
+    };
     expect(states(state)).toMatchObject({ c1: "reviewed", c2: "open" });
   });
 
@@ -118,7 +126,14 @@ describe("loading chapters (intent: chapters are data)", () => {
           unit: "Unit 5",
           intro: ["A test."],
           steps: [
-            { id: "t1", kind: "lesson", title: "One", body: ["x"], example: { code: ["print(1)"], answers: [] }, try_this: "x" },
+            {
+              id: "t1",
+              kind: "lesson",
+              title: "One",
+              body: ["x"],
+              example: { code: ["print(1)"], answers: [] },
+              try_this: "x",
+            },
             { id: "t2", kind: "checkpoint", title: "Two", task: ["x"], starter: { code: [], answers: [] }, sets: [] },
           ],
           journal: [],

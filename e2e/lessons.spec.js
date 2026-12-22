@@ -2,7 +2,9 @@
 import { expect, test } from "./fixtures.js";
 import { editor, outputPanel, stepRow, waitForPython } from "./helpers.js";
 
-test("a lesson example runs, can be changed and run again, and Reset example restores it, with output right under it (R-08)", async ({ page }) => {
+test("a lesson example runs, can be changed and run again, and Reset example restores it, with output right under it (R-08)", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Start" }).click();
   await waitForPython(page);
@@ -28,7 +30,9 @@ test("a lesson example runs, can be changed and run again, and Reset example res
 test("an example with input() uses the Answers box", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Start" }).click();
-  await stepRow(page).getByRole("button", { name: /Lesson 2/ }).click();
+  await stepRow(page)
+    .getByRole("button", { name: /Lesson 2/ })
+    .click();
   await waitForPython(page);
   await expect(page.getByLabel("Answers, one per line")).toHaveValue("Jordan");
   await page.getByLabel("Answers, one per line").fill("Ana");
@@ -36,7 +40,9 @@ test("an example with input() uses the Answers box", async ({ page }) => {
   await expect(outputPanel(page)).toHaveText("What is your name? Ana\nWelcome to the crew, Ana");
 });
 
-test("the first checkpoint stays Locked until each lesson is passed with Next, and then lessons can be skipped (R-09)", async ({ page }) => {
+test("the first checkpoint stays Locked until each lesson is passed with Next, and then lessons can be skipped (R-09)", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Start" }).click();
   const row = stepRow(page);

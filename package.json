@@ -10,16 +10,27 @@
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "node scripts/test.mjs",
-    "test:py": "uv run pytest",
-    "test:js": "vitest run",
-    "test:e2e": "playwright test"
+    "test:py": "uv run pytest --cov=game/checker --cov-branch --cov-report=term-missing --cov-fail-under=80",
+    "test:js": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "format": "prettier --write . && uv run ruff format",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick"
   },
   "dependencies": {
     "pyodide": "0.26.4"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }

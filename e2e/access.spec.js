@@ -1,7 +1,18 @@
 // INT-09: keyboard, focus, contrast, zoom, and theme.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures.js";
-import { SOLUTIONS, chapterState, editor, answersBox, openCheckpoint, passed, readSaved, resultBox, seed, waitForPython } from "./helpers.js";
+import {
+  SOLUTIONS,
+  chapterState,
+  editor,
+  answersBox,
+  openCheckpoint,
+  passed,
+  readSaved,
+  resultBox,
+  seed,
+  waitForPython,
+} from "./helpers.js";
 
 // What has focus now, and whether it shows a focus ring. The editor's ring is drawn
 // on the box around the textarea, so it is checked there.
@@ -13,7 +24,9 @@ async function focused(page) {
     return {
       // Tab past the last control passes through the page itself before wrapping around.
       isPage: element === document.body || element === document.documentElement,
-      label: (element.getAttribute("aria-label") || element.textContent || element.id || element.tagName).trim().slice(0, 40),
+      label: (element.getAttribute("aria-label") || element.textContent || element.id || element.tagName)
+        .trim()
+        .slice(0, 40),
       isEditor: element.matches("textarea.code") && Boolean(element.closest(".editor")),
       ring: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2,
     };
@@ -73,14 +86,18 @@ test("Ctrl+Enter runs Try and never Check (spec 6.5)", async ({ page }) => {
   await editor(page).click();
   await page.keyboard.type(SOLUTIONS.c1.join("\n"));
   await page.keyboard.press("Control+Enter");
-  await expect(page.getByRole("log", { name: "Output" })).toHaveText("Name: Jordan\nCrew member: Jordan\nStatus: ready");
+  await expect(page.getByRole("log", { name: "Output" })).toHaveText(
+    "Name: Jordan\nCrew member: Jordan\nStatus: ready",
+  );
   await expect(page.getByText("From Try. Try never counts as a Check.")).toBeVisible();
   await expect(resultBox(page)).toHaveCount(0);
   await page.waitForTimeout(700);
   expect((await readSaved(page)).chapters.ch1.checkpoints.c1).toBeUndefined();
 });
 
-test("dialogs take focus, close on Esc, and give focus back to the button that opened them (spec 6.5)", async ({ page }) => {
+test("dialogs take focus, close on Esc, and give focus back to the button that opened them (spec 6.5)", async ({
+  page,
+}) => {
   await openCheckpoint(page, 1);
   const more = page.getByRole("button", { name: "More" });
   await tabTo(page, more, 20);
@@ -145,7 +162,14 @@ const SCREENS = {
     await expect(resultBox(page).locator(".near")).toBeVisible();
   },
   "a checkpoint with the worked solution open": async (page) => {
-    await seed(page, chapterState({ checkpoints: { c1: { ...passed(0), passed: false, failedChecks: 3, lastFailedHash: "12345678", solutionViewed: true } } }));
+    await seed(
+      page,
+      chapterState({
+        checkpoints: {
+          c1: { ...passed(0), passed: false, failedChecks: 3, lastFailedHash: "12345678", solutionViewed: true },
+        },
+      }),
+    );
     await page.getByRole("button", { name: "Keep going" }).click();
     await expect(page.getByRole("region", { name: "Worked solution" })).toBeVisible();
   },
@@ -180,20 +204,31 @@ const SCREENS = {
     await expect(page.getByText("That save code didn't load.", { exact: false })).toBeVisible();
   },
   "the worked solution warning": async (page) => {
-    await seed(page, chapterState({ checkpoints: { c1: { ...passed(0), passed: false, failedChecks: 3, lastFailedHash: "12345678" } } }));
+    await seed(
+      page,
+      chapterState({
+        checkpoints: { c1: { ...passed(0), passed: false, failedChecks: 3, lastFailedHash: "12345678" } },
+      }),
+    );
     await page.getByRole("button", { name: "Keep going" }).click();
     await page.getByRole("button", { name: "See the worked solution" }).click();
   },
   "the copy fallback dialog": async (page) => {
     await page.addInitScript(() => {
-      Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("blocked")) } });
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: () => Promise.reject(new Error("blocked")) },
+      });
     });
     await openCheckpoint(page, 1);
     await page.getByRole("button", { name: "Copy my progress" }).click();
   },
   "the note for blocked storage": async (page) => {
     await page.addInitScript(() => {
-      Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } });
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("blocked", "SecurityError");
+        },
+      });
     });
     await page.goto("/");
     await expect(page.getByText("This browser can't save your progress.", { exact: false })).toBeVisible();
@@ -219,7 +254,10 @@ test.describe("200% zoom on a 1366 by 768 screen (R-35)", () => {
   test.use({ viewport: { width: 683, height: 384 } });
 
   async function expectOneColumnNoSidewaysScroll(page) {
-    const widths = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    const widths = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
     expect(widths.scroll).toBeLessThanOrEqual(widths.client);
   }
 
@@ -234,7 +272,9 @@ test.describe("200% zoom on a 1366 by 768 screen (R-35)", () => {
     await expectOneColumnNoSidewaysScroll(page);
 
     await openCheckpoint(page, 1);
-    await editor(page).fill('name = input("Name: ")\nprint("Crew member: " + name + " is signing in to the tech center today, and the line is very long")');
+    await editor(page).fill(
+      'name = input("Name: ")\nprint("Crew member: " + name + " is signing in to the tech center today, and the line is very long")',
+    );
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await page.getByRole("button", { name: "Show a hint (1 of 3)" }).click();
     await expectOneColumnNoSidewaysScroll(page);

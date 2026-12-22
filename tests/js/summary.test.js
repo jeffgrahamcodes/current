@@ -47,8 +47,22 @@ describe("partial progress (R-23, R-32)", () => {
         lessonsDone: ["l1", "l2", "l3"],
         editors: {},
         checkpoints: {
-          c1: { failedChecks: 0, lastFailedHash: null, hintsOpened: 0, solutionViewed: false, passed: true, points: 10 },
-          c2: { failedChecks: 2, lastFailedHash: "12345678", hintsOpened: 1, solutionViewed: false, passed: false, points: 0 },
+          c1: {
+            failedChecks: 0,
+            lastFailedHash: null,
+            hintsOpened: 0,
+            solutionViewed: false,
+            passed: true,
+            points: 10,
+          },
+          c2: {
+            failedChecks: 2,
+            lastFailedHash: "12345678",
+            hintsOpened: 1,
+            solutionViewed: false,
+            passed: false,
+            points: 0,
+          },
         },
         journal: { j1: "", j2: "Line one\nLine two" },
       },
@@ -57,7 +71,9 @@ describe("partial progress (R-23, R-32)", () => {
   const text = progressSummary({ chapters: [CHAPTER_1], state: partial, date: DATE, ui });
 
   it("shows Earned lines, and Open or Locked for the rest", () => {
-    expect(text).toContain("Checkpoints passed: 1 of 3\n  Sign the crew in: Earned, 10 points\n  Post the jobs: Open\n  Count the power: Locked\nPioneer Points: 10");
+    expect(text).toContain(
+      "Checkpoints passed: 1 of 3\n  Sign the crew in: Earned, 10 points\n  Post the jobs: Open\n  Count the power: Locked\nPioneer Points: 10",
+    );
   });
 
   it("shows blank journal entries as left blank, and keeps every line of an entry", () => {
@@ -80,7 +96,8 @@ describe("the save code inside the summary (R-26)", () => {
   it("decodes back to the same state", () => {
     const text = progressSummary({ chapters: [CHAPTER_1], state: FINISHED_STATE, date: DATE, ui });
     const code = text.split("\n").find((line) => line.startsWith("CUR1."));
-    const { theme, ...withoutTheme } = FINISHED_STATE;
+    const withoutTheme = { ...FINISHED_STATE };
+    delete withoutTheme.theme;
     expect(decodeSaveCode(code).state).toEqual(withoutTheme);
   });
 });

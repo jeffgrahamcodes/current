@@ -7,7 +7,6 @@ attempt to open a network connection fails the test run.
 """
 
 import json
-import socket
 import sys
 from pathlib import Path
 
@@ -17,17 +16,18 @@ ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "game"
 sys.path.insert(0, str(GAME / "checker"))
 
-import textstat.backend.counts._count_syllables as _syllables  # noqa: E402
+import textstat.backend.counts._count_syllables as _syllables
 
 _syllables.get_cmudict = lambda lang: None
 
 
-def _no_network(*args, **kwargs):
-    raise RuntimeError("The content tests must not use the network.")
+def _block_network(event, args):
+    """Python raises these audit events before every DNS lookup and every socket connection."""
+    if event in ("socket.getaddrinfo", "socket.connect"):
+        raise RuntimeError("The content tests must not use the network.")
 
 
-socket.socket.connect = _no_network
-socket.create_connection = _no_network
+sys.addaudithook(_block_network)
 
 
 def load_json(path):

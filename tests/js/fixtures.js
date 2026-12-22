@@ -13,7 +13,10 @@ export const FINISHED_STATE = {
           answers: "5",
         },
         c1: { code: 'name = input("Name: ")\nprint("Crew member:", name)\nprint("Status: ready")', answers: "Jordan" },
-        c2: { code: 'name = input("Name: ")\njob = input("Job: ")\nprint(name + " is on " + job + ".")', answers: "Jordan\nwiring" },
+        c2: {
+          code: 'name = input("Name: ")\njob = input("Job: ")\nprint(name + " is on " + job + ".")',
+          answers: "Jordan\nwiring",
+        },
         c3: {
           code:
             'rooms = int(input("How many rooms? "))\nper_room = int(input("Lights in each room? "))\n' +
@@ -23,8 +26,22 @@ export const FINISHED_STATE = {
       },
       checkpoints: {
         c1: { failedChecks: 0, lastFailedHash: null, hintsOpened: 0, solutionViewed: false, passed: true, points: 10 },
-        c2: { failedChecks: 1, lastFailedHash: "9f2c41aa", hintsOpened: 0, solutionViewed: false, passed: true, points: 7 },
-        c3: { failedChecks: 3, lastFailedHash: "0b7d14e2", hintsOpened: 2, solutionViewed: true, passed: true, points: 0 },
+        c2: {
+          failedChecks: 1,
+          lastFailedHash: "9f2c41aa",
+          hintsOpened: 0,
+          solutionViewed: false,
+          passed: true,
+          points: 7,
+        },
+        c3: {
+          failedChecks: 3,
+          lastFailedHash: "0b7d14e2",
+          hintsOpened: 2,
+          solutionViewed: true,
+          passed: true,
+          points: 0,
+        },
       },
       journal: {
         j1: "I read the error and added the missing quote.",

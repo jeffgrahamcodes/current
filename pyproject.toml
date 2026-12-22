@@ -8,8 +8,26 @@ dependencies = []
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+[tool.ruff]
+line-length = 120
+# The checks cover the checker and the tests. ruff 0.17 would also format the Python blocks in the docs.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ty.environment]
+# The tests import checker.py from the game's folder, as the Pyodide worker does.
+extra-paths = ["game/checker"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
     "textstat>=0.7.13",
+    "ty>=1.5.0",
 ]

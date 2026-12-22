@@ -2,7 +2,10 @@
 import { expect, test } from "./fixtures.js";
 import { waitForPython } from "./helpers.js";
 
-test("the worker loads Pyodide from /pyodide/0.26.4/ under the CSP and reports ready (R-01, concern 9)", async ({ page, guard }) => {
+test("the worker loads Pyodide from /pyodide/0.26.4/ under the CSP and reports ready (R-01, concern 9)", async ({
+  page,
+  guard,
+}) => {
   const response = await page.goto("/");
   expect(response.headers()["content-security-policy"]).toContain("script-src 'self' 'wasm-unsafe-eval'");
   expect(response.headers()["content-security-policy"]).not.toContain("'unsafe-eval'");
@@ -15,7 +18,11 @@ test("the worker loads Pyodide from /pyodide/0.26.4/ under the CSP and reports r
   expect(pyodideFiles.some((url) => url.endsWith("/python_stdlib.zip"))).toBe(true);
 });
 
-test("the request guard catches a request and a console error made from inside a worker (risk 4)", async ({ page, context, guard }) => {
+test("the request guard catches a request and a console error made from inside a worker (risk 4)", async ({
+  page,
+  context,
+  guard,
+}) => {
   // A test-only page, served through routes so it isn't part of the game.
   await context.route("**/__guard-check.html", (route) =>
     route.fulfill({
@@ -46,7 +53,10 @@ test("the request guard catches a request and a console error made from inside a
   guard.consoleErrors.length = 0;
 });
 
-test("before Python is ready, run buttons are disabled and read Python is loading, and the lesson text is readable (R-02)", async ({ page, context }) => {
+test("before Python is ready, run buttons are disabled and read Python is loading, and the lesson text is readable (R-02)", async ({
+  page,
+  context,
+}) => {
   let release;
   const held = new Promise((resolve) => {
     release = resolve;

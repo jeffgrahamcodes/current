@@ -7,11 +7,10 @@ string in the chapter files, text/keeper.json, and text/ui.json.
 import re
 from pathlib import Path
 
-import pytest
-import textstat
-
 import checker
+import pytest
 from conftest import GAME
+from textstat import textstat  # ty can't see the package-level copies of its methods
 
 MAX_SENTENCE_WORDS = 20
 MAX_GRADE = 7
@@ -85,6 +84,7 @@ def word_count(text):
 
 # R-18 and R-38: words.
 
+
 def test_no_exclamation_marks(all_strings):
     assert [where for where, text in all_strings if "!" in CODE_SPAN.sub("", text)] == []
 
@@ -111,6 +111,7 @@ def test_story_text_avoids_the_blocklist(chapters):
 
 
 # R-38: sentence length and reading level.
+
 
 def test_sentences_have_20_words_or_fewer(all_strings):
     long = []
@@ -143,6 +144,7 @@ def test_the_grade_check_works_offline_and_tells_easy_from_hard():
 
 
 # R-16: keeper.json covers every rule, with only the placeholders its rule fills.
+
 
 def test_keeper_has_a_line_for_every_rule(keeper):
     assert set(keeper["lines"]) == set(checker.RULES)
@@ -181,5 +183,5 @@ def test_every_ui_key_the_javascript_asks_for_exists(ui):
 
 
 def test_the_javascript_builds_no_ui_keys_from_pieces():
-    built = re.compile(r"`(?:" + "|".join(["button", "python", "status", "summary", "keeper"]) + r")\.\$\{")
+    built = re.compile(r"`(?:button|python|status|summary|keeper)\.\$\{")
     assert [p.name for p in (GAME / "js").glob("*.js") if built.search(p.read_text(encoding="utf-8"))] == []

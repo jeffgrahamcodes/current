@@ -12,15 +12,40 @@ const ERRORS = {
   quote: { rule: "quote", line: 3, detail: {}, text: "SyntaxError: unterminated string literal (detected at line 3)" },
   paren: { rule: "paren", line: 2, detail: {}, text: "SyntaxError: '(' was never closed" },
   syntax: { rule: "syntax", line: 2, detail: {}, text: "SyntaxError: invalid syntax. Perhaps you forgot a comma?" },
-  name: { rule: "name", line: 2, detail: { name: "nme" }, text: "NameError: name 'nme' is not defined. Did you mean: 'name'?" },
-  "text-math": { rule: "text-math", line: 3, detail: {}, text: "TypeError: can't multiply sequence by non-int of type 'str'" },
+  name: {
+    rule: "name",
+    line: 2,
+    detail: { name: "nme" },
+    text: "NameError: name 'nme' is not defined. Did you mean: 'name'?",
+  },
+  "text-math": {
+    rule: "text-math",
+    line: 3,
+    detail: {},
+    text: "TypeError: can't multiply sequence by non-int of type 'str'",
+  },
   mix: { rule: "mix", line: 1, detail: {}, text: 'TypeError: can only concatenate str (not "int") to str' },
-  "int-blank": { rule: "int-blank", line: 1, detail: {}, text: "ValueError: invalid literal for int() with base 10: ''" },
-  "int-text": { rule: "int-text", line: 1, detail: { value: "'ten'" }, text: "ValueError: invalid literal for int() with base 10: 'ten'" },
+  "int-blank": {
+    rule: "int-blank",
+    line: 1,
+    detail: {},
+    text: "ValueError: invalid literal for int() with base 10: ''",
+  },
+  "int-text": {
+    rule: "int-text",
+    line: 1,
+    detail: { value: "'ten'" },
+    text: "ValueError: invalid literal for int() with base 10: 'ten'",
+  },
   zero: { rule: "zero", line: 2, detail: {}, text: "ZeroDivisionError: division by zero" },
   "too-much": { rule: "too-much", line: 2, detail: {}, text: null },
   timeout: { rule: "timeout", line: null, detail: {}, text: null },
-  "debug-first": { rule: "debug-first", line: 2, detail: {}, text: "AttributeError: 'str' object has no attribute 'shout'" },
+  "debug-first": {
+    rule: "debug-first",
+    line: 2,
+    detail: {},
+    text: "AttributeError: 'str' object has no attribute 'shout'",
+  },
 };
 
 describe("keeperMessage", () => {

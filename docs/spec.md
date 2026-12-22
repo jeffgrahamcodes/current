@@ -4,7 +4,7 @@ This is Current as it stands today: the problem it solves, what it does, and how
 
 Each change has its own folder, `docs/changes/<branch>/`, with an `intent.md` (what the change is for) and a `plan.md` (how it gets built). When a change is done, this spec is updated to describe the product as it then stands. The look and tone follow the `brand` skill (`.claude/skills/brand/SKILL.md`). The stack and commands are in `docs/TECH_STACK.md`.
 
-Last updated 2026-12-21. The game is built and `npm test` passes. It isn't deployed or tested on school Chromebooks yet (section 10).
+Last updated 2026-12-21. The game is built and `npm run check` passes, `npm test` included. It isn't deployed or tested on school Chromebooks yet (section 10).
 
 ## 1. Product
 
@@ -225,6 +225,7 @@ game/                    the game, served as static files
   fonts/                 JetBrains Mono woff2 and its OFL license
   js/                    the modules in the diagram above
   worker/python-worker.js
+  worker/tsconfig.json   tsc settings for the worker
   checker/checker.py
   chapters/index.json    the chapter files, in order
   chapters/chapter-1.json
@@ -237,15 +238,21 @@ tests/
   fixtures/              error-programs.json, shared by pytest and the Pyodide parity test
   js/                    Vitest: engine, progress, keeper, storage, save code, summary, parity
 e2e/                     Playwright, with shared guards in fixtures.js
-scripts/                 copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs
+scripts/                 copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs, check.mjs, steps.mjs
 docs/
   spec.md                this file
   changes/<branch>/      intent.md and plan.md for each change
-  TECH_STACK.md, STATUS.md, REVIEW.md, BRAND.md, mockups/
+  TECH_STACK.md, STANDARDS.md, STATUS.md, REVIEW.md, BRAND.md, mockups/
 vercel.json              headers and caching (section 8)
 package.json             npm scripts, with Pyodide pinned at 0.26.4
-pyproject.toml, uv.lock  pytest and textstat, through uv
+pyproject.toml, uv.lock  pytest, pytest-cov, textstat, ruff, and ty through uv, with the ruff and ty settings
 .python-version          3.12, the Python that Pyodide 0.26.4 runs
+eslint.config.js         ESLint rules
+tsconfig.json            tsc settings for game/js
+.prettierrc.json         Prettier's width, 120
+.prettierignore          what Prettier skips: docs, Markdown, lock files
+.gitleaks-worktree.toml  gitleaks rules for the working tree, with the git-ignored .env allowed
+vitest.config.js         Vitest, with the coverage scope and its 80% thresholds
 ```
 
 Adding Chapter 2 means adding `chapter-2.json` and one line in `chapters/index.json`.
@@ -732,6 +739,8 @@ Notes:
 ## 9. Tests by success criterion
 
 `npm test` runs pytest, Vitest, and Playwright, keeps going after a runner fails, and ends with a pass or FAIL line for each. Playwright runs in the installed Google Chrome against `dist/` with the real headers, and `BASE_URL` points the same tests at a deployed preview. The shared fixture in `e2e/fixtures.js` fails any test that logs a console error or makes a request that leaves the site or isn't a GET, including from inside the worker. Each test starts with clean storage, and tests use no real scholar data.
+
+`npm run check` runs Prettier, ESLint, tsc, ruff format, ruff check, ty, and gitleaks before `npm test`, and fails if any of them fails. `docs/TECH_STACK.md` says what each one checks. `npm test` also fails under 80% unit test coverage: pytest's line and branch coverage of `checker.py`, and Vitest's coverage of `game/js` and `game/worker`, leaving out `app.js`, `dom.js`, `editor.js`, `runner.js`, and the worker, which run only in the page and which the Playwright tests cover.
 
 | Criterion | Automated | Manual (not done yet) |
 | --- | --- | --- |

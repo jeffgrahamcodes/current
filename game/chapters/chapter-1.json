@@ -12,15 +12,9 @@
       "id": "l1",
       "kind": "lesson",
       "title": "Say it with print",
-      "body": [
-        "`print()` shows a line of text.",
-        "A variable is a name that holds a value."
-      ],
+      "body": ["`print()` shows a line of text.", "A variable is a name that holds a value."],
       "example": {
-        "code": [
-          "place = \"the tech center\"",
-          "print(\"The crew is at\", place)"
-        ],
+        "code": ["place = \"the tech center\"", "print(\"The crew is at\", place)"],
         "answers": []
       },
       "try_this": "Change `place` to your own words. Run it again."
@@ -29,18 +23,10 @@
       "id": "l2",
       "kind": "lesson",
       "title": "Ask with input",
-      "body": [
-        "`input()` asks a question and waits for an answer.",
-        "The answer is always text."
-      ],
+      "body": ["`input()` asks a question and waits for an answer.", "The answer is always text."],
       "example": {
-        "code": [
-          "name = input(\"What is your name? \")",
-          "print(\"Welcome to the crew,\", name)"
-        ],
-        "answers": [
-          "Jordan"
-        ]
+        "code": ["name = input(\"What is your name? \")", "print(\"Welcome to the crew,\", name)"],
+        "answers": ["Jordan"]
       },
       "try_this": "Change the answer in the Answers box. Run it again."
     },
@@ -48,19 +34,14 @@
       "id": "l3",
       "kind": "lesson",
       "title": "Text and numbers",
-      "body": [
-        "`int()` turns text into a number. `str()` turns a number into text.",
-        "Math works on numbers."
-      ],
+      "body": ["`int()` turns text into a number. `str()` turns a number into text.", "Math works on numbers."],
       "example": {
         "code": [
           "rooms = int(input(\"How many rooms? \"))",
           "lights = rooms * 4",
           "print(\"Lights to check: \" + str(lights))"
         ],
-        "answers": [
-          "3"
-        ]
+        "answers": ["3"]
       },
       "try_this": "Take out `str(` and its `)`. Run it, and read what Keeper says. Then put it back."
     },
@@ -74,9 +55,7 @@
       ],
       "starter": {
         "code": [],
-        "answers": [
-          "Jordan"
-        ]
+        "answers": ["Jordan"]
       },
       "example_run": [
         {
@@ -92,31 +71,16 @@
       ],
       "sets": [
         {
-          "answers": [
-            "Jordan"
-          ],
-          "expected": [
-            "Crew member: Jordan",
-            "Status: ready"
-          ]
+          "answers": ["Jordan"],
+          "expected": ["Crew member: Jordan", "Status: ready"]
         },
         {
-          "answers": [
-            "Sam Lee"
-          ],
-          "expected": [
-            "Crew member: Sam Lee",
-            "Status: ready"
-          ]
+          "answers": ["Sam Lee"],
+          "expected": ["Crew member: Sam Lee", "Status: ready"]
         },
         {
-          "answers": [
-            "Ana"
-          ],
-          "expected": [
-            "Crew member: Ana",
-            "Status: ready"
-          ]
+          "answers": ["Ana"],
+          "expected": ["Crew member: Ana", "Status: ready"]
         }
       ],
       "hints": [
@@ -125,11 +89,7 @@
         "A comma in `print()` puts one space between the parts. So `print(\"Crew member:\", name)` shows `Crew member: Jordan`."
       ],
       "solution": {
-        "code": [
-          "name = input(\"Name: \")",
-          "print(\"Crew member:\", name)",
-          "print(\"Status: ready\")"
-        ],
+        "code": ["name = input(\"Name: \")", "print(\"Crew member:\", name)", "print(\"Status: ready\")"],
         "notes": [
           "Line 1 asks for the name and saves the answer in `name`.",
           "The comma in line 2 adds the space after the colon."
@@ -146,10 +106,7 @@
       ],
       "starter": {
         "code": [],
-        "answers": [
-          "Jordan",
-          "wiring"
-        ]
+        "answers": ["Jordan", "wiring"]
       },
       "example_run": [
         {
@@ -166,31 +123,16 @@
       ],
       "sets": [
         {
-          "answers": [
-            "Jordan",
-            "wiring"
-          ],
-          "expected": [
-            "Jordan is on wiring."
-          ]
+          "answers": ["Jordan", "wiring"],
+          "expected": ["Jordan is on wiring."]
         },
         {
-          "answers": [
-            "Sam",
-            "the radio"
-          ],
-          "expected": [
-            "Sam is on the radio."
-          ]
+          "answers": ["Sam", "the radio"],
+          "expected": ["Sam is on the radio."]
         },
         {
-          "answers": [
-            "Ana",
-            "snacks"
-          ],
-          "expected": [
-            "Ana is on snacks."
-          ]
+          "answers": ["Ana", "snacks"],
+          "expected": ["Ana is on snacks."]
         }
       ],
       "hints": [
@@ -199,11 +141,7 @@
         "Use `+` to join text with no space added, like `print(name + \" is on \" + job + \".\")`."
       ],
       "solution": {
-        "code": [
-          "name = input(\"Name: \")",
-          "job = input(\"Job: \")",
-          "print(name + \" is on \" + job + \".\")"
-        ],
+        "code": ["name = input(\"Name: \")", "job = input(\"Job: \")", "print(name + \" is on \" + job + \".\")"],
         "notes": [
           "`+` joins text just as it is, so the spaces go inside the quotes.",
           "The period comes right after `job`, with no space before it."
@@ -220,10 +158,7 @@
       ],
       "starter": {
         "code": [],
-        "answers": [
-          "3",
-          "4"
-        ]
+        "answers": ["3", "4"]
       },
       "example_run": [
         {
@@ -243,34 +178,16 @@
       ],
       "sets": [
         {
-          "answers": [
-            "3",
-            "4"
-          ],
-          "expected": [
-            "Lights to check: 12",
-            "Batteries needed: 24"
-          ]
+          "answers": ["3", "4"],
+          "expected": ["Lights to check: 12", "Batteries needed: 24"]
         },
         {
-          "answers": [
-            "5",
-            "2"
-          ],
-          "expected": [
-            "Lights to check: 10",
-            "Batteries needed: 20"
-          ]
+          "answers": ["5", "2"],
+          "expected": ["Lights to check: 10", "Batteries needed: 20"]
         },
         {
-          "answers": [
-            "1",
-            "6"
-          ],
-          "expected": [
-            "Lights to check: 6",
-            "Batteries needed: 12"
-          ]
+          "answers": ["1", "6"],
+          "expected": ["Lights to check: 6", "Batteries needed: 12"]
         }
       ],
       "hints": [
@@ -303,7 +220,5 @@
       "prompt": "What did you already know that helped you today?"
     }
   ],
-  "outro": [
-    "The doors are open, and the crew knows what to fix next. Next time, you head out on the bus route."
-  ]
+  "outro": ["The doors are open, and the crew knows what to fix next. Next time, you head out on the bus route."]
 }

@@ -1,6 +1,6 @@
 // INT-02 and INT-04: running code from the page.
 import { expect, test } from "./fixtures.js";
-import { answersBox, editor, keeperBox, openCheckpoint, outputPanel, writeCode } from "./helpers.js";
+import { answersBox, keeperBox, openCheckpoint, outputPanel, writeCode } from "./helpers.js";
 
 test.beforeEach(async ({ page }) => {
   await openCheckpoint(page);
@@ -8,7 +8,9 @@ test.beforeEach(async ({ page }) => {
 
 test("student code runs in the worker, and a running program doesn't block the page (R-04)", async ({ page }) => {
   expect(page.workers().length).toBeGreaterThan(0);
-  expect(await page.evaluate(() => typeof globalThis.loadPyodide === "undefined" && !("pyodide" in globalThis))).toBe(true);
+  expect(await page.evaluate(() => typeof globalThis.loadPyodide === "undefined" && !("pyodide" in globalThis))).toBe(
+    true,
+  );
 
   await writeCode(page, [
     "import time",
@@ -42,7 +44,9 @@ test("a run shows each prompt with its answer, and the printed lines, in order (
   await expect(outputPanel(page).locator(".answer")).toHaveText(["Jordan", "wiring"]);
 });
 
-test("a runaway print stops at the output limit with Keeper's line, and the page stays usable (R-07)", async ({ page }) => {
+test("a runaway print stops at the output limit with Keeper's line, and the page stays usable (R-07)", async ({
+  page,
+}) => {
   await writeCode(page, ["while True:", '    print("x")']);
   await page.getByRole("button", { name: "Try", exact: true }).click();
   await expect(keeperBox(page)).toContainText("printed a lot of text");
@@ -58,7 +62,9 @@ test("a NameError shows its Keeper line, the line number, and Python's own error
   await answersBox(page).fill("Jordan");
   await page.getByRole("button", { name: "Try", exact: true }).click();
   await expect(keeperBox(page)).toContainText("Python doesn't know the name nme on line 2.");
-  await expect(keeperBox(page).locator("code.raw")).toHaveText("NameError: name 'nme' is not defined. Did you mean: 'name'?");
+  await expect(keeperBox(page).locator("code.raw")).toHaveText(
+    "NameError: name 'nme' is not defined. Did you mean: 'name'?",
+  );
 });
 
 test("an EOFError shows its Keeper line and Python's own error line (R-14, R-16)", async ({ page }) => {

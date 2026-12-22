@@ -15,6 +15,7 @@ def run(code, answers=()):
 
 # R-06: each print() becomes a line, and text left without a newline becomes a line.
 
+
 def test_each_print_becomes_a_line():
     result = run('print("a")\nprint("b")\nprint("c\\nd")')
     assert result["lines"] == ["a", "b", "c", "d"]
@@ -35,6 +36,7 @@ def test_text_without_newline_at_the_end_becomes_a_line():
 
 
 # R-06: prompts go to the transcript, never to the printed lines, in the order they happened.
+
 
 def test_prompts_never_reach_the_printed_lines():
     result = run('name = input("Name: ")\nprint("Crew member:", name)', ["Jordan"])
@@ -60,6 +62,7 @@ def test_input_with_no_prompt_records_an_empty_prompt():
 
 # Spec 4.2: each run starts in a fresh namespace.
 
+
 def test_each_run_starts_fresh():
     assert run("crew = 5")["error"] is None
     second = run("print(crew)")
@@ -74,8 +77,9 @@ def test_scripted_input_does_not_leak_into_builtins():
 
 # R-16: line numbers match the editor, from the last main.py frame.
 
+
 def test_runtime_error_line_matches_the_editor():
-    result = run('a = 1\nb = 2\nprint(a + c)')
+    result = run("a = 1\nb = 2\nprint(a + c)")
     assert result["error"]["line"] == 3
 
 
@@ -85,11 +89,12 @@ def test_syntax_error_line_matches_the_editor():
 
 
 def test_eof_error_points_at_the_main_py_line():
-    result = run('a = input()\nb = input()', ["1"])
+    result = run("a = input()\nb = input()", ["1"])
     assert result["error"]["line"] == 2
 
 
 # R-14: unread answers are ignored, and one input() too many raises EOFError.
+
 
 def test_answers_the_program_does_not_read_are_ignored():
     result = run('name = input("Name: ")\nprint(name)', ["Jordan", "extra", "more"])
@@ -105,6 +110,7 @@ def test_one_input_too_many_raises_eof():
 
 
 # R-07: output stops at 2,000 lines, and separately at 50,000 characters.
+
 
 def test_output_stops_at_2000_lines():
     result = run('while True:\n    print("x")')

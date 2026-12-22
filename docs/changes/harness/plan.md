@@ -1,0 +1,59 @@
+# Plan: harness
+
+Serves H-01 to H-11 in `intent.md`. Jeff approved it on 2026-12-21 with the proposals below.
+
+## What the checks find today
+
+Measured on a scratch copy of the repo, with the tools' recommended settings.
+
+| Check | Finds |
+| --- | --- |
+| Prettier | 56 files to reformat. At Prettier's default width of 80, 539 JavaScript lines would wrap. |
+| ESLint, recommended JS and typescript-eslint | 4 unused variables |
+| ESLint `complexity` at 15 | none |
+| `tsc` with `checkJs` | 4 errors with `strict` off, 325 with `strict` on |
+| `ruff format` | 8 files to reformat |
+| `ruff check` (ruff 0.17 defaults) and C901 at 15 | 8: `classify_error` at complexity 18, `exec` in the checker (S102), 2 unused `noqa`, 2 import orders, FLY002, SIM102. The review found a ninth that an older `noqa` hides (decision 5). |
+| `ty` | 20. 16 are ty not finding `checker.py`, fixed by telling ty where it is. 4 are real: textstat's functions and the socket patch in `tests/content/conftest.py`. |
+| gitleaks, history and working tree | none |
+| pytest coverage of `checker.py` | 96% |
+| Vitest coverage of `game/js` and `game/worker` | 23% of lines. The logic modules are at 93 to 100%. `app.js`, `editor.js`, `runner.js`, `dom.js`, and the worker are at 0%, since only Playwright runs them. |
+
+## Decisions for Jeff
+
+1. **React Hooks and accessibility lint rules.** The game has no React and no JSX (plain JavaScript, TECH_STACK decision 2), so `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y` would check nothing. jsx-a11y also doesn't support ESLint 10, so it would hold ESLint at 9, which is past its support. Proposed: leave both out. Accessibility stays covered by the axe WCAG AA tests in Playwright (INT-09). typescript-eslint's recommended rules work on plain JavaScript, so they stay.
+2. **How strict `tsc` is.** `tsc` checks the JavaScript as it is, through `checkJs`, with no move to TypeScript. With `strict` off it finds 4 errors. With `strict` on it finds 325, 204 of them in `app.js`, and 255 of the 325 ask for a JSDoc type on almost every function parameter. Proposed: `strict` off, so the code stays plain to read. TypeScript 6 turns `strict` on by default, so `tsconfig.json` sets it to `false` on purpose. (This plan first called that "the default settings"; the setting and its 4 errors are the same.)
+3. **What the 80% unit coverage covers.** Spec section 3 gives the logic modules to Vitest and the page to Playwright.
+   - A. All of `game/js` and the worker. Needs unit tests for the screen code, and `app.js` builds the page when it loads, so it has to be split first. The new tests would mostly repeat Playwright's and depend on page structure. The biggest change by far.
+   - B. Every module in `game/js` except the five that only run in the page (`app.js`, `editor.js`, `runner.js`, `dom.js`, the worker), plus `checker.py`. A new module counts unless it's added to that list. Smallest change, but it's a narrower 80% than A.
+   - C. Vitest and Playwright coverage together, 80% across all game code. Not unit coverage alone, and `check:quick` can't enforce it without the Playwright tests.
+   - Proposed: B.
+4. **`exec` in the checker.** ruff's S102 flags `exec` in `checker.py`. Running the scholar's code is the checker's job, and it runs inside the Pyodide worker in the browser, not on a server. Proposed: one `# noqa: S102` on that line with a comment saying why. The rule stays on everywhere else.
+5. **`except BaseException` in the checker.** Found in review, after the plan was approved. Jeff approved keeping the `noqa` on 2026-12-21. ruff 0.17's defaults include BLE001, which flags a catch-all `except`. `_run` in `checker.py` catches `BaseException` on purpose: every error the scholar's code raises goes to Keeper, including `OutputLimit`, which is a `BaseException` so scholar code can't catch it. An older `# noqa: BLE001` on that line hides the finding, so the first count missed it. Proposed: keep that one `noqa`. Catching less would let some errors skip Keeper.
+
+Settings that aren't rules: Prettier and ruff format at a width of 120, the width the code already uses (ruff's default of 88 would wrap 55 Python lines), and Prettier's other defaults.
+
+## Tools
+
+- npm dev dependencies: `eslint` 10, `@eslint/js`, `typescript-eslint`, `typescript`, `globals`, `prettier`, `eslint-config-prettier`, `@vitest/coverage-v8`.
+- uv dev dependencies: `ruff`, `ty`, `pytest-cov`.
+- gitleaks comes from Homebrew, not npm or uv, so the README setup lists it.
+
+## Files
+
+- `eslint.config.js`, `.prettierrc.json`, `.prettierignore`: Prettier and ESLint on all the JavaScript, CSS, HTML, and JSON outside `docs/`: `game/`, `tests/`, `e2e/`, `scripts/`, the config files.
+- `tsconfig.json` for `game/js` with the DOM types, and `game/worker/tsconfig.json` with the worker types. The worker imports Pyodide's own JavaScript, which `tsc` would check too, so the worker config checks only files that start with `// @ts-check`.
+- `pyproject.toml`: ruff (width, C901 at 15, Markdown left out, since ruff 0.17 would format the Python blocks in the docs) and ty (where `checker.py` lives).
+- `.gitleaks-worktree.toml`: gitleaks' default rules with `.env` allowed, for the working-tree scan, which reads git-ignored files too. The git history is scanned with the defaults alone, so a committed `.env` fails. The tsc and gitleaks commands are separate steps, so one failing doesn't hide the other.
+- `vitest.config.js`: coverage with 80% thresholds for lines, statements, functions, and branches. `test:py` gets `--cov-fail-under=80`, so `npm test` enforces coverage too.
+- `scripts/check.mjs`: runs format check, lint, types, secrets, and tests the way `scripts/test.mjs` runs the test runners, with `--quick` leaving out Playwright.
+- `package.json`: `check`, `check:quick`, `format`.
+
+## Steps
+
+1. Tools and configs. Before fixing any code, confirm each check fails on a deliberate probe: bad formatting, an unused variable, a type error, a function over 15, a fake secret, and a drop in coverage. (H-01 to H-09)
+2. `npm run format` across the repo, on its own, so the formatting changes stay apart from the fixes. (H-02, H-03, H-09)
+3. Fix the findings, split by files so the work can run in parallel: JavaScript lint and types, Python lint and types (`classify_error` split up to get under 15, its tests unchanged), and any tests that coverage needs. (H-02 to H-07, H-10)
+4. Review against `docs/REVIEW.md` and fix the Important findings.
+5. `AGENTS.md`, README, `docs/TECH_STACK.md`, `docs/spec.md` (repo layout and commands), and `docs/STATUS.md`. (H-11)
+6. Run `npm run check`. It must pass.

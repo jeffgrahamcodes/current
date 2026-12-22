@@ -129,22 +129,26 @@ describe("Try never counts (R-10)", () => {
 
 describe("repeat Checks (R-41)", () => {
   it("checking the same code again doesn't count", () => {
-    const cp = fail(newRecord(), 'name = input()\nprint(name)');
-    expect(isRepeat(cp, 'name = input()\nprint(name)')).toBe(true);
-    expect(fail(cp, 'name = input()\nprint(name)')).toBe(cp);
+    const cp = fail(newRecord(), "name = input()\nprint(name)");
+    expect(isRepeat(cp, "name = input()\nprint(name)")).toBe(true);
+    expect(fail(cp, "name = input()\nprint(name)")).toBe(cp);
   });
 
   it("spaces at the end of a line and blank lines don't count as changes", () => {
-    const cp = fail(newRecord(), 'name = input()\nprint(name)');
-    const same = '\nname = input()   \n\n   \nprint(name)\t\n\n';
+    const cp = fail(newRecord(), "name = input()\nprint(name)");
+    const same = "\nname = input()   \n\n   \nprint(name)\t\n\n";
     expect(isRepeat(cp, same)).toBe(true);
     expect(fail(cp, same).failedChecks).toBe(1);
-    expect(codeHash(same)).toBe(codeHash('name = input()\nprint(name)'));
+    expect(codeHash(same)).toBe(codeHash("name = input()\nprint(name)"));
   });
 
   it("a real change does count", () => {
-    const cp = fail(newRecord(), 'name = input()\nprint(name)');
-    for (const edit of ['name = input()\nprint( name)', 'Name = input()\nprint(Name)', '  name = input()\nprint(name)']) {
+    const cp = fail(newRecord(), "name = input()\nprint(name)");
+    for (const edit of [
+      "name = input()\nprint( name)",
+      "Name = input()\nprint(Name)",
+      "  name = input()\nprint(name)",
+    ]) {
       expect(isRepeat(cp, edit)).toBe(false);
       expect(fail(cp, edit).failedChecks).toBe(2);
     }

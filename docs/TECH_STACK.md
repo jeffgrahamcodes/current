@@ -1,6 +1,6 @@
 # Tech Stack: Current
 
-Status: Draft v0.3. Updated 2026-12-21 with the changes from the version 1 spec review and the additions in `docs/changes/mvp/plan.md`. Companion docs: spec.md (what the product is and does), BRAND.md (look and feel), Current_Design.md (story and chapter map, not in the repo yet).
+Status: Draft v0.4. Updated 2026-12-21 with the changes from the version 1 spec review, the additions in `docs/changes/mvp/plan.md`, and the checks in `docs/changes/harness/plan.md`. Companion docs: spec.md (what the product is and does), BRAND.md (look and feel), Current_Design.md (story and chapter map, not in the repo yet).
 
 Current is a browser-only game. There is no server, no database, and no accounts in version 1. The whole game runs in the scholar's browser, so it works on a school Chromebook with nothing to install.
 
@@ -29,11 +29,16 @@ tests/
   content/            pytest tests for chapter data and the text rules
   js/                 Vitest tests for points, storage, save code, and hint logic
 e2e/                  Playwright end-to-end tests in Chrome
-scripts/              copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs
+scripts/              copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs, check.mjs, steps.mjs
 docs/                 spec.md, changes/, BRAND.md, STATUS.md, REVIEW.md, this file
 package.json          npm scripts and dev dependencies
-pyproject.toml        pytest and textstat as uv dev dependencies, no package code
+pyproject.toml        uv dev dependencies (pytest, textstat, ruff, ty, pytest-cov) and the ruff and ty settings, no package code
 .python-version       3.12, the Python that Pyodide 0.26.4 runs
+eslint.config.js      ESLint rules
+tsconfig.json         tsc settings for game/js (game/worker/ has its own)
+.prettierrc.json      Prettier settings, with .prettierignore for what it skips
+.gitleaks-worktree.toml  gitleaks rules for the working tree, with the git-ignored .env allowed
+vitest.config.js      Vitest, with its coverage thresholds
 ```
 
 Chapter content lives in data files, not in the page code, so Chapter 2 can be added without touching the game logic. Each chapter is one JSON file that holds its lessons, checkpoints, answer sets, and hints.
@@ -44,10 +49,28 @@ Commands are npm scripts in `package.json` at the repo root. They work the same 
 
 - `npm run dev` serves `game/` on a local port with Vite (a dev server only; the built files are plain static files).
 - `npm test` runs the pytest tests through `uv run pytest`, then the Vitest tests, then the Playwright tests (`scripts/test.mjs`). It runs all three even if one fails, ends with a pass or FAIL line for each, and exits with an error if any test failed. A stray `.only` in Vitest or Playwright fails the run instead of skipping the other tests. `npm run test:py`, `npm run test:js`, and `npm run test:e2e` run one runner each.
+- `npm test` also fails if unit test coverage is under 80%. `test:py` runs pytest with `--cov=game/checker --cov-branch --cov-fail-under=80`. `test:js` runs Vitest with v8 coverage and 80% thresholds for lines, statements, functions, and branches (`vitest.config.js`), over every module in `game/js` and `game/worker` except `app.js`, `dom.js`, `editor.js`, `runner.js`, and `python-worker.js`. Those run only in the page, so the Playwright tests cover them. A new module counts unless it's added to that list. Since the npm scripts check the coverage of the whole suite, run a subset with the runner itself: `npx vitest run tests/js/keeper.test.js` or `uv run pytest tests/checker`.
+- `npm run check` (`scripts/check.mjs`) runs the checks below, then `npm test`. It runs every step even if one fails, ends with a pass or FAIL line for each, and exits with an error if any failed. `scripts/steps.mjs` runs the steps for both `npm run check` and `npm test`.
+- `npm run check:quick` runs the same checks with `npm run test:py` and `npm run test:js` in place of `npm test`, so it leaves out the Playwright tests.
+- `npm run format` fixes the formatting: `prettier --write .`, then `uv run ruff format`.
 - `npm run build` copies the game, including the Pyodide files, to `dist/`, ready to deploy, and prints a size report, raw and gzipped.
 - `npm run serve` serves `dist/` with the headers from `vercel.json` through `scripts/serve.mjs`. Vite's dev server doesn't send those headers, so Playwright tests the built game through this server.
 - `npm install` copies the Pyodide runtime from `node_modules/pyodide` into `game/pyodide/0.26.4/` (`scripts/copy-pyodide.mjs`).
 - Python tools run through uv, pinned to Python 3.12 in `.python-version` so pytest sees the same error messages as Pyodide 0.26.4. Dev dependencies are added with `uv add --dev`.
+- gitleaks comes from Homebrew (`brew install gitleaks`), not npm or uv. Only `npm run check` needs it.
+
+## Checks
+
+`npm run check` runs these in order, then `npm test`. Prettier and ruff format use a width of 120, the width the code already used.
+
+- **Prettier** checks the formatting of the JavaScript, CSS, HTML, and JSON. `.prettierignore` leaves out `docs/`, Markdown, and the lock files.
+- **ESLint** (`eslint.config.js`) runs the recommended JavaScript and typescript-eslint rules, which work on plain JavaScript, and its `complexity` rule allows at most 15 per function. `eslint-config-prettier` comes last, so ESLint leaves formatting to Prettier. The React Hooks and jsx-a11y plugins are left out, with Jeff's approval: the game has no React and no JSX, and the axe tests in Playwright cover accessibility (INT-09).
+- **tsc** type-checks the plain JavaScript as it is, through `checkJs` and `noEmit`, with no move to TypeScript (decision 2). `tsconfig.json` covers `game/js` with the DOM types. `strict` is off on purpose, with Jeff's approval: TypeScript 6 turns it on by default, and it would ask for a JSDoc type on nearly every parameter. `game/worker/tsconfig.json` uses the worker types and checks only the files that start with `// @ts-check`, because the worker imports Pyodide's own JavaScript.
+- **ruff format** and **ruff check** cover the checker and the pytest tests (`pyproject.toml`): ruff's default rules plus C901, which allows a complexity of at most 15, with a line length of 120. Markdown is left out, since ruff 0.17 would also format the Python blocks in the docs. The `exec` that runs the scholar's code in `checker.py` has a `# noqa: S102`, with Jeff's approval: running that code is the checker's job, and it runs in the Pyodide worker in the browser, not on a server. The catch-all `except BaseException` after it keeps its older `# noqa: BLE001`, with Jeff's approval: every error the scholar's code raises has to reach Keeper (decision 5 in `docs/changes/harness/plan.md`).
+- **ty** type-checks the Python, with `game/checker` on its search path, since the tests import `checker.py` from there, as the worker does.
+- **gitleaks** looks for secrets with its default rules, first in the git history, where nothing is allowed, so a committed `.env` fails, then in the working tree with `.gitleaks-worktree.toml`, which allows the git-ignored `.env`. The working-tree scan reads git-ignored files too, so any other local secret file, such as a `.env.local`, fails the check.
+
+The tools are npm dev dependencies (ESLint 10, `@eslint/js`, typescript-eslint, TypeScript 6, `globals`, Prettier, `eslint-config-prettier`, `@vitest/coverage-v8`) and uv dev dependencies (ruff, ty, pytest-cov), except gitleaks, which comes from Homebrew.
 
 ## Testing
 
@@ -77,7 +100,7 @@ Tests use no real scholar data. Any test that writes to storage clears it at the
 ## Decisions to confirm
 
 1. No build step for version 1, with Vite used only for the dev server.
-2. Plain JavaScript, not TypeScript, to keep the code readable for a teacher.
+2. Plain JavaScript, not TypeScript, to keep the code readable for a teacher. `tsc` still type-checks the JavaScript as it is (`checkJs`, no build output), with `strict` off so the code needs no JSDoc types.
 3. Pytest for the checker, since the checker is Python, and Playwright for the browser tests.
 4. Vercel for hosting, pending the school network test, with Render as the backup. Check that Vercel's Hobby plan terms (personal, non-commercial use) cover a free classroom game.
 5. Get the Pyodide files from the `pyodide` npm package and copy them into `game/pyodide/` with a script, instead of committing about 10 to 20 MB of runtime files.

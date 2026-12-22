@@ -5,7 +5,15 @@ import { expect } from "./fixtures.js";
 export const STORAGE_KEY = "current.v1";
 
 export function record(extra = {}) {
-  return { failedChecks: 0, lastFailedHash: null, hintsOpened: 0, solutionViewed: false, passed: false, points: 0, ...extra };
+  return {
+    failedChecks: 0,
+    lastFailedHash: null,
+    hintsOpened: 0,
+    solutionViewed: false,
+    passed: false,
+    points: 0,
+    ...extra,
+  };
 }
 
 export function passed(points = 10, extra = {}) {
@@ -82,7 +90,13 @@ export async function startStopwatch(page, text) {
   await page.evaluate((wanted) => {
     const watch = { clicked: null, shown: null };
     globalThis.__stopwatch = watch;
-    document.addEventListener("click", () => { watch.clicked ??= performance.now(); }, { capture: true, once: true });
+    document.addEventListener(
+      "click",
+      () => {
+        watch.clicked ??= performance.now();
+      },
+      { capture: true, once: true },
+    );
     new MutationObserver((records, observer) => {
       if (watch.clicked != null && document.body.textContent.includes(wanted)) {
         watch.shown = performance.now();

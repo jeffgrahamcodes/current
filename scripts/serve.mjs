@@ -92,5 +92,7 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Serving ${path.relative(root, folder) || "."} at http://${host}:${port}/ with ${rules.length} header rules`);
+  console.log(
+    `Serving ${path.relative(root, folder) || "."} at http://${host}:${port}/ with ${rules.length} header rules`,
+  );
 });

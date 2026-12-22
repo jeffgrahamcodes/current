@@ -1,0 +1,8 @@
+# gitleaks' default rules for the working tree. The git-ignored .env holds local secrets, so it's allowed here.
+# The git history is scanned with the defaults alone, so a committed .env still fails.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env file"
+paths = ['''(^|/)\.env$''']

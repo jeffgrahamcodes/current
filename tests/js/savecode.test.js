@@ -4,14 +4,18 @@ import { fnv1a } from "../../game/js/hash.js";
 import { decodeSaveCode, encodeSaveCode } from "../../game/js/savecode.js";
 import { FINISHED_STATE } from "./fixtures.js";
 
-const { theme, ...WITHOUT_THEME } = FINISHED_STATE;
+const WITHOUT_THEME = { ...FINISHED_STATE };
+delete WITHOUT_THEME.theme;
 
 function withMiddle(middle) {
   return `CUR1.${middle}.${fnv1a(middle)}`;
 }
 
 function base64url(text) {
-  return btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return btoa(String.fromCharCode(...new TextEncoder().encode(text)))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
 }
 
 describe("round trip (R-26)", () => {
@@ -35,7 +39,10 @@ describe("round trip (R-26)", () => {
 
   it("keeps journal text with accented letters and symbols", () => {
     const state = structuredClone(WITHOUT_THEME);
-    state.chapters.ch1.journal = { j1: "Mi código: ñ, é, ü, ß, 你好, emoji-free > < & \"quotes\" 'apostrophes' \\ back", j2: "€100 · ½ · →" };
+    state.chapters.ch1.journal = {
+      j1: "Mi código: ñ, é, ü, ß, 你好, emoji-free > < & \"quotes\" 'apostrophes' \\ back",
+      j2: "€100 · ½ · →",
+    };
     expect(decodeSaveCode(encodeSaveCode(state)).state).toEqual(state);
   });
 
@@ -64,7 +71,12 @@ describe("a code that doesn't decode changes nothing (R-26)", () => {
       base64url(
         JSON.stringify({
           format: 1,
-          chapters: { ch1: { ...WITHOUT_THEME.chapters.ch1, checkpoints: { c1: { ...WITHOUT_THEME.chapters.ch1.checkpoints.c1, points: "10" } } } },
+          chapters: {
+            ch1: {
+              ...WITHOUT_THEME.chapters.ch1,
+              checkpoints: { c1: { ...WITHOUT_THEME.chapters.ch1.checkpoints.c1, points: "10" } },
+            },
+          },
         }),
       ),
     ),
@@ -72,12 +84,22 @@ describe("a code that doesn't decode changes nothing (R-26)", () => {
       base64url(
         JSON.stringify({
           format: 1,
-          chapters: { ch1: { ...WITHOUT_THEME.chapters.ch1, checkpoints: { c1: { ...WITHOUT_THEME.chapters.ch1.checkpoints.c1, points: 1000 } } } },
+          chapters: {
+            ch1: {
+              ...WITHOUT_THEME.chapters.ch1,
+              checkpoints: { c1: { ...WITHOUT_THEME.chapters.ch1.checkpoints.c1, points: 1000 } },
+            },
+          },
         }),
       ),
     ),
     "the wrong shape: an editor without code": withMiddle(
-      base64url(JSON.stringify({ format: 1, chapters: { ch1: { ...WITHOUT_THEME.chapters.ch1, editors: { c1: { answers: "" } } } } })),
+      base64url(
+        JSON.stringify({
+          format: 1,
+          chapters: { ch1: { ...WITHOUT_THEME.chapters.ch1, editors: { c1: { answers: "" } } } },
+        }),
+      ),
     ),
     "not base64url": "CUR1.@@@@." + fnv1a("@@@@"),
     "an extra part": good + ".00000000",

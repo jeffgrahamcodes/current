@@ -23,7 +23,11 @@ class FakeStorage {
   }
 }
 
-const STATE = { format: 1, theme: "dark", chapters: { ch1: { lessonsDone: ["l1"], editors: {}, checkpoints: {}, journal: {} } } };
+const STATE = {
+  format: 1,
+  theme: "dark",
+  chapters: { ch1: { lessonsDone: ["l1"], editors: {}, checkpoints: {}, journal: {} } },
+};
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

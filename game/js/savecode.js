@@ -22,8 +22,9 @@ function fromBase64url(text) {
 }
 
 export function encodeSaveCode(state) {
-  const { theme, ...rest } = state;
-  const middle = toBase64url(JSON.stringify(rest));
+  const saved = { ...state };
+  delete saved.theme;
+  const middle = toBase64url(JSON.stringify(saved));
   return `${SAVE_CODE_PREFIX}${middle}.${fnv1a(middle)}`;
 }
 
@@ -59,7 +60,8 @@ function isValidRecord(record) {
   return (
     isObject(record) &&
     isCount(record.failedChecks) &&
-    (record.lastFailedHash === null || (typeof record.lastFailedHash === "string" && /^[0-9a-f]{8}$/.test(record.lastFailedHash))) &&
+    (record.lastFailedHash === null ||
+      (typeof record.lastFailedHash === "string" && /^[0-9a-f]{8}$/.test(record.lastFailedHash))) &&
     isCount(record.hintsOpened) &&
     typeof record.solutionViewed === "boolean" &&
     typeof record.passed === "boolean" &&
