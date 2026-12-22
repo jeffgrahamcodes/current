@@ -1,4 +1,5 @@
 // Saving and sharing progress (INT-06).
+import { encodeSaveCode } from "../game/js/savecode.js";
 import { OLD_IN_PROGRESS_STATE } from "../tests/js/fixtures.js";
 import { expect, test } from "./fixtures.js";
 import {
@@ -186,7 +187,6 @@ test("on a device that has progress, a save code asks first, and a bad code chan
   expect(await readSaved(page)).toEqual(before);
 
   const other = { format: 1, chapters: { ch1: { lessonsDone: ["l1"], editors: {}, checkpoints: {}, journal: {} } } };
-  const { encodeSaveCode } = await import("../game/js/savecode.js");
   await dialog.getByLabel("Paste your save code").fill(encodeSaveCode(other));
   await dialog.getByRole("button", { name: "Load my progress" }).click();
   await expect(dialog).toContainText("This Chromebook already has saved progress.");
@@ -325,15 +325,16 @@ test("Start fresh while a Check runs leaves the device clear (R-27)", async ({ p
 });
 
 test("a save code loaded while a Check runs keeps the restored progress (R-26)", async ({ page }) => {
-  await startLongCheck(page);
+  // The save code is made before the Check starts, so the whole restore fits inside its time limit.
   const restored = chapterState({
     checkpoints: { c1: record({ failedChecks: 2, lastFailedHash: "12345678", hintsOpened: 1 }) },
   });
-  const { encodeSaveCode } = await import("../game/js/savecode.js");
+  const saveCode = encodeSaveCode({ format: 1, chapters: { ch1: restored } });
+  await startLongCheck(page);
   await page.getByRole("button", { name: "More" }).click();
   await page.getByRole("button", { name: "Use a save code" }).click();
   const dialog = page.getByRole("dialog", { name: "Use a save code" });
-  await dialog.getByLabel("Paste your save code").fill(encodeSaveCode({ format: 1, chapters: { ch1: restored } }));
+  await dialog.getByLabel("Paste your save code").fill(saveCode);
   await dialog.getByRole("button", { name: "Load my progress" }).click();
   await dialog.getByRole("button", { name: "Replace it" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Checkpoint 1: Sign the crew in");
