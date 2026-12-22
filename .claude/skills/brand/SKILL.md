@@ -129,7 +129,7 @@ Brand tone:
 - Use DPA's own terms: scholars (not students), norms (not rules), Pioneer Points, and mission.
 - Avoid pithy, slogan-style sentences that set up a contrast, such as "It's not X. It's Y."
 
-For scholar-facing text, `docs/intent.md` adds:
+For scholar-facing text, `docs/spec.md` adds:
 
 - Write at about a 6th grade reading level, with short sentences.
 - No scholar-facing text uses shaming language or the words "wrong" or "failed," so a mistake never reads as a verdict on the scholar. This covers Keeper's lines, hints, labels, Check results, lessons, and the progress summary.

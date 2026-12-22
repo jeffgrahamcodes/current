@@ -36,7 +36,7 @@ game/          the game: index.html, js/, css/, worker/ (Pyodide), checker/check
 tests/         pytest (checker, chapter content) and Vitest (game logic)
 e2e/           Playwright tests in Chrome
 scripts/       build, serve, test, and copy-pyodide
-docs/          intent, spec, plan, tech stack, status, review policy
+docs/          spec, changes/ (each change's intent and plan), tech stack, status, review policy
 ```
 
 A new chapter is data, not code: a JSON file in `game/chapters/` and a line in `game/chapters/index.json`.
@@ -47,8 +47,8 @@ The build is static files, meant for Vercel with the headers in `vercel.json`, a
 
 ## Docs
 
-- `docs/intent.md`: the problem, constraints, and success criteria (INT-01 to INT-09). Start here.
-- `docs/spec.md` and `docs/plan.md`: requirements, design, and build phases.
+- `docs/spec.md`: what Current is and does: the problem, constraints, success criteria (INT-01 to INT-09), requirements, and design. Start here.
+- `docs/changes/<branch>/`: each change's `intent.md` and `plan.md`. Version 1's are in `docs/changes/mvp/`.
 - `docs/TECH_STACK.md`: the stack and commands in detail.
 - `docs/STATUS.md`: what's done.
 - `AGENTS.md`: working rules for coding agents.

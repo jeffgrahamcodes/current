@@ -1,6 +1,6 @@
 # Tech Stack: Current
 
-Status: Draft v0.3. Updated 2026-12-21 with the changes in `docs/spec.md` concern 16 and the additions in `docs/plan.md`. Companion docs: intent.md (what the product must do), BRAND.md (look and feel), Current_Design.md (story and chapter map, not in the repo yet).
+Status: Draft v0.3. Updated 2026-12-21 with the changes from the version 1 spec review and the additions in `docs/changes/mvp/plan.md`. Companion docs: spec.md (what the product is and does), BRAND.md (look and feel), Current_Design.md (story and chapter map, not in the repo yet).
 
 Current is a browser-only game. There is no server, no database, and no accounts in version 1. The whole game runs in the scholar's browser, so it works on a school Chromebook with nothing to install.
 
@@ -30,7 +30,7 @@ tests/
   js/                 Vitest tests for points, storage, save code, and hint logic
 e2e/                  Playwright end-to-end tests in Chrome
 scripts/              copy-pyodide.mjs, build.mjs, serve.mjs, test.mjs
-docs/                 intent.md, BRAND.md, STATUS.md, this file
+docs/                 spec.md, changes/, BRAND.md, STATUS.md, REVIEW.md, this file
 package.json          npm scripts and dev dependencies
 pyproject.toml        pytest and textstat as uv dev dependencies, no package code
 .python-version       3.12, the Python that Pyodide 0.26.4 runs

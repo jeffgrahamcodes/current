@@ -2,19 +2,21 @@
 
 ## Where to find things
 
-* `docs/intent.md`: what we're building, the problem, the constraints, and the success criteria
+* `docs/spec.md`: what Current is and does today: the problem, the constraints, the success criteria, the requirements, and the design. Read it first.
+* `docs/changes/<branch>/`: one folder for each change, named after its git branch, with the change's `intent.md` (what the change is for and its success criteria) and `plan.md` (how it gets built). Read only the current branch's folder (`git branch --show-current`). The other folders are history, and `spec.md` already describes what they built.
 * `docs/TECH_STACK.md`: the stack and the commands
 * `.claude/skills/brand/SKILL.md` (the `brand` skill): the look and the tone, for any UI work or scholar-facing text
 * `docs/STATUS.md`: what's done so far
 
 ## Working rules
 
-* Read `docs/intent.md` before planning any change. Each plan names the success criteria it serves.
-* Write a short plan and get approval before changing code, unless the change is a typo fix.
+* Read `docs/spec.md` before planning any change, then the current change's `intent.md` and `plan.md`, and no other change's folder.
+* Write a short plan and get approval before changing code, unless the change is a typo fix. The plan goes in `docs/changes/<branch>/plan.md`, after the change's `intent.md`, and names the success criteria it serves.
 * Write the tests for a success criterion before the code that meets it.
 * Don't change a success criterion to make a test pass. If a criterion is wrong, propose the change and wait for approval.
-* If a request conflicts with `docs/intent.md`, stop and ask.
-* Scholar-facing text follows the tone and reading level in `docs/intent.md`. Check it against the `brand` skill for tone.
+* If a request conflicts with `docs/spec.md`, and the current change's `intent.md` doesn't call for that, stop and ask.
+* Scholar-facing text follows the tone and reading level in `docs/spec.md` (section 1.5 and R-38). Check it against the `brand` skill for tone.
+* When a change is done, update `docs/spec.md` so it describes the product as it then stands.
 
 ## Tests
 
