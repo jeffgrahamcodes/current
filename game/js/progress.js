@@ -22,6 +22,16 @@ export function codeHash(code) {
   return fnv1a(normalizeCode(code));
 }
 
+const isComment = (line) => /^[ \t]*#/.test(line);
+
+// A Check on code with nothing but comments, spaces, and blank lines, or on the starter
+// nobody has changed, is free: the page doesn't run it, and the record stays as it was (R-41).
+export function isFree(code, starter = "") {
+  const lines = normalizeCode(code);
+  if (lines.split("\n").every((line) => line === "" || isComment(line))) return true;
+  return lines === normalizeCode(starter);
+}
+
 export function pointsFor(cp) {
   if (cp.solutionViewed) return 0;
   if (cp.failedChecks === 0) return 10;

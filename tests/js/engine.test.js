@@ -6,43 +6,59 @@ import { describe, expect, it } from "vitest";
 import { currentStep, loadChapters, markLessonDone, newChapterState, stepStates } from "../../game/js/engine.js";
 import { newRecord } from "../../game/js/progress.js";
 
-const CHAPTER = {
-  id: "ch1",
-  steps: [
-    { id: "l1", kind: "lesson" },
-    { id: "l2", kind: "lesson" },
-    { id: "l3", kind: "lesson" },
-    { id: "c1", kind: "checkpoint" },
-    { id: "c2", kind: "checkpoint" },
-    { id: "c3", kind: "checkpoint" },
-  ],
-  journal: [{ id: "j1" }, { id: "j2" }],
-};
+// Chapter 1's real file. Lessons and checkpoints take turns, and the joining text lesson,
+// third in place, keeps the id l4 (spec 5.1).
+const CHAPTER = JSON.parse(readFileSync("game/chapters/chapter-1.json", "utf8"));
+const ALL_LESSONS = ["l1", "l2", "l4", "l3"];
 
 const states = (state) => Object.fromEntries(stepStates(CHAPTER, state).map((step) => [step.id, step.state]));
 const passed = (extra = {}) => ({ ...newRecord(), passed: true, points: 10, ...extra });
 
 describe("unlocking (R-09)", () => {
-  it("lists every step, then the journal", () => {
+  it("lists every step in chapter order, then the journal", () => {
     expect(stepStates(CHAPTER, newChapterState()).map((s) => [s.id, s.kind])).toEqual([
       ["l1", "lesson"],
       ["l2", "lesson"],
-      ["l3", "lesson"],
       ["c1", "checkpoint"],
+      ["l4", "lesson"],
       ["c2", "checkpoint"],
+      ["l3", "lesson"],
       ["c3", "checkpoint"],
       ["journal", "journal"],
     ]);
   });
 
-  it("the first time through, a checkpoint stays Locked until every lesson before it is done", () => {
+  it("the first time through, Checkpoint 1 opens after the first two lessons", () => {
     let state = newChapterState();
     expect(states(state).c1).toBe("locked");
     state = markLessonDone(state, "l1");
-    state = markLessonDone(state, "l2");
     expect(states(state).c1).toBe("locked");
-    state = markLessonDone(state, "l3");
+    state = markLessonDone(state, "l2");
     expect(states(state).c1).toBe("open");
+    expect(currentStep(CHAPTER, state)).toBe("c1");
+  });
+
+  it("Checkpoint 2 stays Locked until Lesson 3 (l4) is done, even with Checkpoint 1 passed", () => {
+    let state = { ...newChapterState(), lessonsDone: ["l1", "l2"], checkpoints: { c1: passed() } };
+    expect(states(state)).toMatchObject({ c1: "earned", l4: "open", c2: "locked" });
+    state = markLessonDone(state, "l4");
+    expect(states(state).c2).toBe("open");
+  });
+
+  it("Keep going after Checkpoint 1 lands on Lesson 3 (l4)", () => {
+    const state = { ...newChapterState(), lessonsDone: ["l1", "l2"], checkpoints: { c1: passed() } };
+    expect(currentStep(CHAPTER, state)).toBe("l4");
+  });
+
+  it("Checkpoint 3 waits for Lesson 4 (l3), the numbers lesson", () => {
+    const state = {
+      ...newChapterState(),
+      lessonsDone: ["l1", "l2", "l4"],
+      checkpoints: { c1: passed(), c2: passed() },
+    };
+    expect(states(state)).toMatchObject({ l3: "open", c3: "locked" });
+    expect(currentStep(CHAPTER, state)).toBe("l3");
+    expect(states(markLessonDone(state, "l3")).c3).toBe("open");
   });
 
   it("a lesson is done once marked, and marking it again changes nothing", () => {
@@ -54,7 +70,7 @@ describe("unlocking (R-09)", () => {
 
   it("once every lesson is done, lessons can be skipped", () => {
     let state = newChapterState();
-    for (const id of ["l1", "l2", "l3"]) state = markLessonDone(state, id);
+    for (const id of ALL_LESSONS) state = markLessonDone(state, id);
     expect(states(state).c1).toBe("open");
     expect(currentStep(CHAPTER, state)).toBe("c1");
   });
@@ -66,7 +82,7 @@ describe("unlocking (R-09)", () => {
 });
 
 describe("checkpoints open in order (R-15)", () => {
-  const lessonsDone = ["l1", "l2", "l3"];
+  const lessonsDone = ALL_LESSONS;
 
   it("opens the next checkpoint after one is Earned", () => {
     const state = { ...newChapterState(), lessonsDone, checkpoints: { c1: passed() } };
@@ -91,7 +107,7 @@ describe("checkpoints open in order (R-15)", () => {
 
 describe("the crew journal (R-23)", () => {
   it("opens after the last checkpoint", () => {
-    const lessonsDone = ["l1", "l2", "l3"];
+    const lessonsDone = ALL_LESSONS;
     let state = { ...newChapterState(), lessonsDone, checkpoints: { c1: passed(), c2: passed() } };
     expect(states(state).journal).toBe("locked");
     state = { ...state, checkpoints: { ...state.checkpoints, c3: passed() } };
@@ -106,7 +122,7 @@ describe("loading chapters (intent: chapters are data)", () => {
   it("loads every chapter in chapters/index.json, in order", async () => {
     const chapters = await loadChapters(fromFolder("game"));
     expect(chapters.map((c) => c.id)).toEqual(["ch1"]);
-    expect(chapters[0].steps.map((s) => s.id)).toEqual(["l1", "l2", "l3", "c1", "c2", "c3"]);
+    expect(chapters[0].steps.map((s) => s.id)).toEqual(["l1", "l2", "c1", "l4", "c2", "l3", "c3"]);
   });
 
   it("loads a second, test-only chapter by adding one line to the index, with no code change", async () => {

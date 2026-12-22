@@ -3,10 +3,11 @@
 import { h, inline } from "./dom.js";
 import { createEditor } from "./editor.js";
 import { currentStep, loadChapters, markLessonDone, newChapterState, stepStates } from "./engine.js";
-import { keeperMessage } from "./keeper.js";
+import { keeperAfterCheck, keeperMessage } from "./keeper.js";
 import {
   afterCheck,
   hintsOpen,
+  isFree,
   isRepeat,
   newRecord,
   openHint,
@@ -599,6 +600,7 @@ function showCheckpoint(chapter, step) {
     "section",
     { class: "panel task stack", "aria-labelledby": "step-title" },
     h("h1", { id: "step-title", tabindex: "-1", text: t("checkpoint.heading", { n, title: step.title }) }),
+    storyLines(step.story),
     step.task.map((p) => h("p", {}, inline(p))),
     h("h2", { text: t("checkpoint.example_run") }),
     transcriptPre(step.example_run),
@@ -606,6 +608,14 @@ function showCheckpoint(chapter, step) {
   refs.hints = h("section", { class: "panel hints stack", "aria-labelledby": "hints-title" });
   mount(chapter, step.id, h("main", { class: "layout", id: "main" }, task, work.section, refs.hints));
   renderHints(chapter, step);
+}
+
+function storyLines(paragraphs) {
+  return h(
+    "div",
+    { class: "story stack" },
+    paragraphs.map((p) => h("p", {}, inline(p))),
+  );
 }
 
 function nextStepAfter(chapter, step) {
@@ -617,6 +627,11 @@ function nextStepAfter(chapter, step) {
 
 async function doCheck(chapter, step) {
   const code = refs.editor.value;
+  // An empty editor or the unchanged starter doesn't run or count (R-41).
+  if (isFree(code, step.starter.code.join("\n"))) {
+    showFreeCheck();
+    return;
+  }
   const version = stateVersion;
   const result = await runner.check(code, step.sets);
   if (version !== stateVersion) return;
@@ -638,7 +653,7 @@ async function doCheck(chapter, step) {
   const shown = result.sets.at(-1) ?? null;
   renderTranscript(refs.output, shown?.transcript ?? []);
   refs.outputNote.textContent = shown ? t("output.from_check", { n: result.sets.length, total: step.sets.length }) : "";
-  showKeeper(result.error ?? shown?.error ?? null);
+  showKeeper(keeperAfterCheck(result));
   showCheckResult(chapter, step, result, { repeat, before, after });
   refreshChrome();
   renderHints(chapter, step);
@@ -676,31 +691,41 @@ function nearView(expected, near) {
   );
 }
 
+// The output, Keeper, and the record stay as they were.
+function showFreeCheck() {
+  const box = refs.result;
+  box.replaceChildren(h("h3", { text: t("result.free") }), h("p", { text: t("result.free_note") }));
+  box.hidden = false;
+}
+
 function showCheckResult(chapter, step, result, { repeat, before, after }) {
   const box = refs.result;
   box.replaceChildren();
   box.hidden = false;
+  if (result.passed) showPassed(box, chapter, step, { before, after });
+  else showNotYet(box, step, result, repeat);
+}
+
+// The center line shows each time a Check passes, Earned or Reviewed (R-42).
+function showPassed(box, chapter, step, { before, after }) {
+  let message;
+  if (before.passed) message = t("result.already");
+  else if (after.solutionViewed) message = t("result.reviewed");
+  else message = t("result.earned", { points: after.points });
+  box.append(h("h3", { text: t("result.passed") }), storyLines(step.story_passed), h("p", { text: message }));
+  const next = nextStepAfter(chapter, step);
+  if (next)
+    box.append(
+      h(
+        "div",
+        { class: "actions" },
+        button(t("result.next"), "primary", () => go(chapter, next)),
+      ),
+    );
+}
+
+function showNotYet(box, step, result, repeat) {
   const total = step.sets.length;
-
-  if (result.passed) {
-    box.append(h("h3", { text: t("result.passed") }));
-    let message;
-    if (before.passed) message = t("result.already");
-    else if (after.solutionViewed) message = t("result.reviewed");
-    else message = t("result.earned", { points: after.points });
-    box.append(h("p", { text: message }));
-    const next = nextStepAfter(chapter, step);
-    if (next)
-      box.append(
-        h(
-          "div",
-          { class: "actions" },
-          button(t("result.next"), "primary", () => go(chapter, next)),
-        ),
-      );
-    return;
-  }
-
   const shown = result.sets.at(-1);
   const n = result.sets.length;
   box.append(h("h3", { text: t("result.not_yet") }));
@@ -898,9 +923,15 @@ function openPoints(opener) {
       h(
         "ul",
         { class: "points-table" },
-        ["points.first", "points.later", "points.bonus", "points.solution", "points.try", "points.repeat"].map((key) =>
-          h("li", { text: t(key) }),
-        ),
+        [
+          "points.first",
+          "points.later",
+          "points.bonus",
+          "points.solution",
+          "points.try",
+          "points.repeat",
+          "points.free",
+        ].map((key) => h("li", { text: t(key) })),
       ),
       h("p", { text: t("points.motivation") }),
       h("div", { class: "actions" }, button(t("dialog.close"), "secondary", close)),

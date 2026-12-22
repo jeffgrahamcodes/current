@@ -1,6 +1,6 @@
 """check_student: in-order matching of printed lines across answer sets.
 
-Serves INT-03. Requirements R-11 and R-13, and the nine cases in spec 4.3.
+Serves INT-03. Requirements R-11, R-13, and R-44, and the nine cases in spec 4.3.
 """
 
 import json
@@ -176,3 +176,46 @@ def test_an_error_after_the_expected_lines_does_not_pass():
     result = check(code, CREW_SETS)
     assert not result["passed"]
     assert result["sets"][0]["error"]["rule"] == "int-text"
+
+
+# R-44: no_input marks a set that didn't pass because the code never calls input().
+
+HARD_CODED_CREW = 'name = "Jordan"\nprint("Crew member:", name)\nprint("Status: ready")'
+
+
+def test_code_that_never_reads_the_answers_has_no_input_on_the_set_that_does_not_pass():
+    result = check(HARD_CODED_CREW, CREW_SETS)
+    assert not result["passed"]
+    first, second = result["sets"]
+    assert first["passed"]
+    assert first["no_input"] is False
+    assert not second["passed"]
+    assert second["no_input"] is True
+
+
+def test_code_that_calls_input_but_prints_jordan_anyway_has_no_input_false():
+    code = 'name = input("Name: ")\nprint("Crew member: Jordan")\nprint("Status: ready")'
+    result = check(code, CREW_SETS)
+    assert not result["passed"]
+    assert result["sets"][-1]["no_input"] is False
+
+
+def test_a_correct_program_has_no_set_with_no_input():
+    code = 'name = input("Name: ")\nprint("Crew member:", name)\nprint("Status: ready")'
+    result = check(code, CREW_SETS)
+    assert result["passed"]
+    assert [s["no_input"] for s in result["sets"]] == [False, False, False]
+
+
+def test_code_without_input_that_stops_with_an_error_keeps_its_error():
+    result = check('print("Crew member:", nme)', CREW_SETS)
+    last = result["sets"][-1]
+    assert last["error"]["rule"] == "name"
+    assert last["no_input"] is False
+
+
+def test_a_set_with_no_answers_has_no_input_false():
+    sets = [{"answers": [], "expected": ["The doors are open."]}]
+    result = check('print("The doors are closed.")', sets)
+    assert not result["passed"]
+    assert result["sets"][0]["no_input"] is False

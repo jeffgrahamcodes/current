@@ -4,7 +4,7 @@ This is Current as it stands today: the problem it solves, what it does, and how
 
 Each change has its own folder, `docs/changes/<branch>/`, with an `intent.md` (what the change is for) and a `plan.md` (how it gets built). When a change is done, this spec is updated to describe the product as it then stands. The look and tone follow the `brand` skill (`.claude/skills/brand/SKILL.md`). The stack and commands are in `docs/TECH_STACK.md`.
 
-Last updated 2026-12-21. The game is built and `npm run check` passes, `npm test` included. It's live on Vercel at https://current-omega-beige.vercel.app/, but not tested on school Chromebooks yet (section 10).
+Last updated 2026-12-22, with the `playtest` change (`docs/changes/playtest/`), which reworked Chapter 1 before the January 2027 playtest. The game is built and `npm run check` passes, `npm test` included. It's live on Vercel at https://current-omega-beige.vercel.app/, but not tested on school Chromebooks yet (section 10).
 
 ## 1. Product
 
@@ -16,13 +16,13 @@ Ninth graders at Digital Pioneers Academy start with very different experience. 
 
 Current is a browser-based story game that teaches Python through the Python course. Scholars restore the neighborhood tech center after a storm knocks out the power on their block. Each chapter is a district of the story, and each one teaches a unit from the DPA High School CS Scope and Sequence, in order. Chapter content lives in data files, so a new chapter is a new file and one line in an index, with no change to the game logic.
 
-Today Current has the chapter engine and Chapter 1, "Open the Doors." Chapter 1 fits in one class period: 3 short lessons and 3 checkpoints, 40 to 50 minutes.
+Today Current has the chapter engine and Chapter 1, "Open the Doors." Chapter 1 fits in one class period of 40 to 50 minutes: 4 short lessons and 3 checkpoints, taking turns.
 
 A chapter plays like this:
 
-- **Lessons first.** A lesson explains one idea in plain language and gives an example the scholar can run, change, and run again. The output or error appears right under it. When an example calls `input()`, the scholar types answers in an Answers box under the editor, one per line. The box starts with sample answers. The first time through, the checkpoints wait until the lessons before them are done. On a replay, the lessons can be skipped.
-- **Checkpoints.** **Try** runs the scholar's code with the Answers box. It's free practice and never counts as an attempt. **Check** runs the code with scripted answer sets, at least two, so hard-coded output can't pass. It passes when the expected lines appear among the printed lines, in order (section 4.2).
-- **Keeper,** the crew's voice, turns common Python errors into a plain next step. For any other error, Keeper shows the raw error with the **Debug First** checklist (section 4.4).
+- **Lessons and checkpoints take turns.** A lesson explains one idea in plain language and gives an example the scholar can run, change, and run again. The output or error appears right under it. When an example calls `input()`, the scholar types answers in an Answers box under the editor, one per line. The box starts with sample answers. Each checkpoint comes right after the lessons it needs and uses only what they teach, so a scholar writes a first program after two short lessons. The first time through, a checkpoint waits until the lessons before it are done. On a replay, the lessons can be skipped.
+- **Checkpoints.** Each one opens with a line or two of story on why the crew needs it, and a passing Check says what changed in the center. The editor starts with starter code that helps less each time: notes and a line of code, then notes only, then nothing. **Try** runs the scholar's code with the Answers box. It's free practice and never counts as an attempt. **Check** runs the code with scripted answer sets, at least two, so hard-coded output can't pass. It passes when the expected lines appear among the printed lines, in order (section 4.2). A Check on an empty editor, or on starter code nobody has changed, doesn't run and doesn't count.
+- **Keeper,** the crew's voice, turns common Python errors into a plain next step, including a built-in name with a stray capital, such as `Print`, and curly quotes pasted from a document. When a Check doesn't pass because the code never calls `input()`, Keeper says so. For any other error, Keeper shows the raw error with the **Debug First** checklist (section 4.4).
 - **Hints and points.** Hints unlock after a Check that doesn't pass, and each one appears only when the scholar asks. The worked solution unlocks after three, and the scholar still finishes with a passing Check. Pioneer Points are awarded once per checkpoint (section 5.3).
 - **Crew journal.** Two reflection prompts end the chapter, about what the scholar tried first and what they already knew.
 - **Saving and sharing.** The game saves to the browser as the scholar plays. **Copy my progress** gives a text summary with checkpoints, points, journal entries, and a save code. Scholars paste it wherever the teacher collects work, such as Google Classroom. Pasting the save code into the game on any Chromebook picks up where they left off. **Start fresh** clears the device for the next scholar.
@@ -31,7 +31,7 @@ A chapter plays like this:
 
 | Chapter | Teaches | State |
 | --- | --- | --- |
-| 1. Open the Doors | Variables, input, print, and converting between text and numbers (Unit 3) | Built |
+| 1. Open the Doors | Variables, input, print, joining text, and converting between text and numbers (Unit 3) | Built |
 | 2. The Bus Route | Conditionals (Unit 5) | Planned |
 | 3. Night Walk | While and for loops (Unit 7) | Planned |
 | 4. The Toolbox | Functions (Unit 9) | Planned |
@@ -120,9 +120,11 @@ Each requirement names the success criteria it serves, if any, and how it is tes
 | R-10 | Try runs the code with the Answers box. It never counts as an attempt and never changes points, hints, or the solution. | INT-05 | Vitest, Playwright |
 | R-11 | Check runs the code once for each scripted answer set (at least 2; Chapter 1 uses 3). It passes only if, for every set, the code runs with no error and the expected lines appear among the printed lines in the same order. Extra printed lines are allowed. Trailing spaces are removed from each line and blank lines are dropped before comparing. Capitals, punctuation, and spaces inside or at the start of a line count. Prompt text is never compared. | INT-03 | pytest |
 | R-12 | Every set in a checkpoint has different expected output, so hard-coded output can't pass. The reference solution passes every set. Both are checked against the chapter file. | INT-03 | pytest |
-| R-13 | A Check that doesn't pass shows the first set that differs: the answers it used, the expected lines, the scholar's lines, and the first expected line it couldn't find. If a printed line matches that line apart from capitals, spaces, or punctuation, the view points to the first character that differs. If the code hit an error or ran too long, the result says so and Keeper explains it. | | Playwright |
+| R-13 | A Check that doesn't pass shows the first set that differs: the answers it used, the expected lines, the scholar's lines, and the first expected line it couldn't find. If a printed line matches that line apart from capitals, spaces, or punctuation, the view points to the first character that differs. If the code hit an error or ran too long, the result says so and Keeper explains it. If the code ran with no error but never called `input()`, Keeper says so (R-44). | | Playwright |
 | R-14 | Answers a program doesn't read are ignored. Asking for more answers than a set has gives an EOFError and its Keeper line. | INT-03, INT-04 | pytest |
 | R-15 | Checkpoints open in order. A checkpoint opens when the one before it is Earned or Reviewed. | | Vitest, Playwright |
+| R-42 | Each checkpoint opens with a line or two of story above the task, on why the crew needs it. Every passing Check shows a line or two on what changed in the center, whether the checkpoint is Earned or Reviewed. Both come from the chapter file. | | pytest (every checkpoint has both), Playwright |
+| R-43 | A checkpoint's editor starts with the starter code from the chapter file, and its Answers box with the first set's answers. Starters give less help as the chapter goes on, and the last one is empty. No starter passes a Check as it is. | | pytest, Playwright |
 
 ### 2.5 Keeper
 
@@ -131,6 +133,7 @@ Each requirement names the success criteria it serves, if any, and how it is tes
 | R-16 | Each error on Keeper's list (section 4.4) shows its Keeper line. When Python names a line, the Keeper box shows "main.py, line N," and Python's own error line appears in small code text below. | INT-04 | pytest, Vitest, Playwright |
 | R-17 | Any other error shows the Debug First checklist and the raw error. | INT-04 | pytest, Vitest |
 | R-18 | No Keeper line uses "wrong," any form of "fail," shaming words, or exclamation marks. | INT-04 | pytest text check, Jeff's review |
+| R-44 | When a Check doesn't pass, and the set that didn't pass has answers, ran with no error, and never called `input()`, Keeper shows the `no-input` line. A program that calls `input()` but doesn't use the answer gets the usual "Not yet" view without it. A passing Check never shows it. | INT-03 | pytest, Vitest, Playwright |
 
 ### 2.6 Hints, solution, and points
 
@@ -140,7 +143,7 @@ Each requirement names the success criteria it serves, if any, and how it is tes
 | R-20 | The worked solution button appears after three Checks that don't pass. Viewing it is recorded, and the checkpoint stays Open. The scholar still finishes with a passing Check, which marks the checkpoint Reviewed with 0 points. | INT-05 | Vitest, Playwright |
 | R-21 | Points are awarded once per checkpoint, on its first passing Check, by the points table in section 5.3. Later Checks, replays, refreshes, and restores never award them again. | INT-05 | Vitest, Playwright |
 | R-22 | The header shows the total Pioneer Points. "How points work," linked from the hints panel and from More, explains the table in scholar language. | | Playwright |
-| R-41 | A Check on code unchanged since the last Check that didn't pass shows the same result with a note, and doesn't count as a failed Check. Spaces at the end of a line and blank lines don't count as changes. | INT-05 | Vitest, Playwright |
+| R-41 | A Check on code unchanged since the last Check that didn't pass shows the same result with a note, and doesn't count as a failed Check. A Check on empty code (nothing but comments, spaces, and blank lines) or on the unchanged starter is free: it doesn't run, shows "Nothing to check yet" with a note to add code first, doesn't count as an attempt, doesn't open hints, and doesn't change the points. In both cases, spaces at the end of a line and blank lines don't count as changes. | INT-05 | Vitest, Playwright |
 
 ### 2.7 Crew journal
 
@@ -158,6 +161,7 @@ Each requirement names the success criteria it serves, if any, and how it is tes
 | R-27 | Start fresh asks first, then removes all Current data from the device and returns to the start screen. | INT-06 | Vitest, Playwright |
 | R-28 | If storage is blocked, the game runs from memory and shows a note at the top of every screen to copy progress before closing. | INT-06 | Vitest, Playwright |
 | R-29 | Every visit opens on the start screen. If progress is saved, it shows the chapter, checkpoints, and points (not journal text) and asks "Is this yours?" | | Playwright |
+| R-45 | Progress saved by the three-lesson Chapter 1, in the browser or in a save code, still loads with its code, Answers text, points, checkpoint records, finished lessons, and journal entries. The joining text lesson starts not done, so a checkpoint after it that hasn't passed waits for it. | INT-06 | Vitest, with a saved state and a save code from that version |
 
 ### 2.9 Privacy and network
 
@@ -181,8 +185,8 @@ Each requirement names the success criteria it serves, if any, and how it is tes
 | ID | Requirement | Serves | Tested by |
 | --- | --- | --- | --- |
 | R-37 | All scholar-facing text lives in data files (chapter files, `keeper.json`, `ui.json`), so it can be checked and edited without touching code. | INT-04 | pytest (every `ui.json` key the code asks for exists), code review |
-| R-38 | Scholar-facing text has no exclamation marks, no "wrong," and no form of "fail," and sentences are 20 words or fewer. With code and `{placeholders}` removed, each block of 10 words or more scores grade 7 or below on Flesch-Kincaid. Story text avoids the violence, crime, and police words in `tests/content/blocklist.txt`. Jeff reviews for real people, businesses, and tone, and reads the shorter text the grade check skips. | INT-04 | pytest text check, Jeff's review |
-| R-39 | Chapter 1 examples, starters, and solutions use only variables, `input`, `print`, `str`, `int`, and arithmetic. | | pytest with Python's `ast` |
+| R-38 | Scholar-facing text has no exclamation marks, no "wrong," and no form of "fail," and sentences are 20 words or fewer. With code and `{placeholders}` removed, each block of 10 words or more scores grade 7 or below on Flesch-Kincaid. Story text avoids the violence, crime, and police words in `tests/content/blocklist.txt`. Notes (`#` comments) in starter code follow the same rules. Jeff reviews for real people, businesses, and tone, and reads the shorter text the grade check skips. | INT-04 | pytest text check, Jeff's review |
+| R-39 | Chapter 1 examples, starters, and solutions use only variables, `input`, `print`, `str`, `int`, and arithmetic. Each checkpoint's starter and solution use only what the lessons before it teach (section 7). | | pytest with Python's `ast` |
 
 ### 2.12 Release
 
@@ -302,7 +306,7 @@ def classify_error(exc) -> tuple[str, dict]: ...             # (rule, detail)
 5. Treat `exit()` as the end of the run, not an error.
 6. Return `{lines, transcript, error}`. `transcript` lists `{prompt, answer}` and `{out}` entries in the order they happened, with `answer: null` for the `input()` that ran out. `error` is `null`, or `{type, message, line, rule, detail, text}`. `line` comes from the last traceback frame in `main.py`, or from the SyntaxError itself. `text` is Python's own last error line, including any "Did you mean" suggestion.
 
-`check_student` runs `run_student` for each set in order and stops at the first set that doesn't pass. A set passes only if it ran with no error and every expected line was found, so a set that stops with an error doesn't pass even if the expected lines printed first. An EOFError in a Check gets the `eof-check` rule, with the set's number of answers as `{count}`. It returns `{passed, sets: [{answers, expected, got, transcript, error, passed, missing, near}]}`. `missing` is the first expected line not found in order. `near` is `{line, at}`: a printed line that matches the missing line apart from capitals, spaces, or punctuation, and the index of the first character that differs. Otherwise it is `null`.
+`check_student` runs `run_student` for each set in order and stops at the first set that doesn't pass. A set passes only if it ran with no error and every expected line was found, so a set that stops with an error doesn't pass even if the expected lines printed first. An EOFError in a Check gets the `eof-check` rule, with the set's number of answers as `{count}`. It returns `{passed, sets: [{answers, expected, got, transcript, error, passed, missing, near, no_input}]}`. `missing` is the first expected line not found in order. `near` is `{line, at}`: a printed line that matches the missing line apart from capitals, spaces, or punctuation, and the index of the first character that differs. Otherwise it is `null`. `no_input` is `true` when the set didn't pass, ran with no error, and has answers, but the code never called `input()`, so its transcript has no prompts. Keeper then shows the `no-input` line (section 4.4).
 
 Normalizing before comparing: drop lines that are empty or only spaces, then remove trailing spaces from each line. Nothing else changes.
 
@@ -333,14 +337,18 @@ A program could pass by printing the expected lines for every answer set, but on
 The common Chapter 1 errors are:
 
 - SyntaxError and IndentationError, such as a missing quote or parenthesis, or a stray space at the start of a line.
+- SyntaxError from curly quotes pasted from a document, such as `print(“Hi”)`.
 - NameError, such as a typo in a variable name, or text missing its quotes.
+- NameError from a built-in name with a stray capital, such as `Print` or `Input`.
 - TypeError from mixing text and numbers, such as `"Age: " + 5`.
 - ValueError from `int()` on text, such as `int("ten")`.
 - EOFError, when the code calls `input()` more times than there are answers, in the Answers box or in a Check.
 - ZeroDivisionError, such as dividing by an answer of 0.
 - Code that runs too long. The game stops it after 4.5 seconds, so it always stops within 5 seconds.
 
-`classify_error()` checks the rules in this order and uses the first match. `timeout` comes from `runner.js`, and `eof-check` from `check_student`. Patterns are Python 3.12 messages. Keeper text lives in `text/keeper.json`, and `{line}`, `{name}`, `{value}`, and `{count}` are filled in from the error. Under Keeper's line, the box shows "main.py, line N" when Python names a line, and Python's own error line in small code text.
+Keeper also speaks when a Check doesn't pass because the code never calls `input()`, such as `name = "Jordan"`. That isn't an error, so it has its own rule, `no-input`, at the end of the table.
+
+`classify_error()` checks the rules in this order and uses the first match. `timeout` comes from `runner.js`, and `eof-check` and `no-input` from `check_student`. Patterns are Python 3.12 messages. Keeper text lives in `text/keeper.json`, and `{line}`, `{name}`, `{fix}`, `{value}`, and `{count}` are filled in from the error. Under Keeper's line, the box shows "main.py, line N" when Python names a line, and Python's own error line in small code text.
 
 | Rule | Matches | Keeper line |
 | --- | --- | --- |
@@ -348,10 +356,12 @@ The common Chapter 1 errors are:
 | `eof-try` | `EOFError` during a Run or Try | Your code asked for more answers than the Answers box has. Count your `input()` calls. Then add one answer for each, one per line. |
 | `eof-check` | `EOFError` during a Check | Your code asked for more answers than this Check gives. This task reads {count} answers. Count your `input()` calls. (With one answer: "This task reads 1 answer.") |
 | `indent` | `IndentationError` | Line {line} starts with a space. Spaces at the start of a line mean something in Python. Delete them for now. |
+| `curly` | `SyntaxError`: "invalid character" naming a curly quote (`“`, `”`, `‘`, or `’`), or "unterminated string literal" on a line that has one | Line {line} has a curly quote, which often comes from text pasted from a document. Python only reads straight quotes. Delete the quotes on that line and type them again in the editor. |
 | `quote` | `SyntaxError`: "unterminated string literal" or "unterminated triple-quoted" | Line {line} has a quote that never closes. Text needs a quote at the start and at the end. |
 | `paren` | `SyntaxError`: "was never closed" or "unmatched" | Line {line} has a parenthesis without a partner. Every `(` needs a `)` to close it. |
 | `syntax` | Any other `SyntaxError` | Python can't read line {line}. Look there, and on the line above, for a missing quote, parenthesis, or comma. |
-| `name` | `NameError` | Python doesn't know the name {name} on line {line}. Check the spelling against the line where you made it. If {name} is meant to be text, put quotes around it. |
+| `capital` | `NameError` for a name with a capital letter whose lowercase form is a public Python built-in (a name in `builtins` with no leading underscore), such as `Print` or `Input`. `{fix}` is that lowercase form. | Python doesn't know {name} on line {line}. Capitals matter in Python, so {name} and {fix} are different names. Use {fix}, all in lowercase. |
+| `name` | Any other `NameError` | Python doesn't know the name {name} on line {line}. Check the spelling against the line where you made it. If {name} is meant to be text, put quotes around it. |
 | `text-math` | `TypeError` with `'str' and 'str'`, or "can't multiply sequence by non-int of type 'str'" | Line {line} does math with text. `input()` always gives text. Use `int()` to turn it into a number first. |
 | `mix` | `TypeError`: "can only concatenate str", or "unsupported operand" with `int` or `float` and `str` | Line {line} mixes text and a number. Use `str()` to turn a number into text, or `int()` to turn text into a number. |
 | `int-blank` | `ValueError`: "invalid literal for int()" with an empty or all-space value | On line {line}, `int()` got an empty answer. Check the Answers box for a blank line. Each answer needs its own line. |
@@ -359,8 +369,11 @@ The common Chapter 1 errors are:
 | `zero` | `ZeroDivisionError` | Line {line} divides by zero. Python can't do that. Check which answer this line uses, and try a different number. |
 | `too-much` | Output limit reached (2,000 lines or 50,000 characters) | Your code printed a lot of text, so I stopped it. Look for a `print()` that runs over and over. |
 | `debug-first` | Anything else | Here is Python's message. Try Debug First: 1. Read the last line of the error. 2. Go to the line number it names. 3. Check what changed since the code last worked. |
+| `no-input` | Not an error: a Check set that didn't pass, ran with no error, and has answers, from code that never called `input()` | Your code never calls `input()`, so it can't read the answers. This Check gives your code different answers each time. Use `input()` to read each answer and save it in a variable. |
 
 `text-math` covers `"3" * "4"`, which Chapter 1 scholars hit often after `input()`. `int-blank` splits a case out of `int-text`, so a blank answer doesn't read as "`int()` got ''". Only Run and Try can hit it, from an empty line in the Answers box, since no Check set has a blank answer.
+
+`curly` comes before `quote`, so `print("Hi”)`, with one straight quote and one curly one, gets the curly line. `capital` covers built-in names only. A scholar's own variable with a stray capital, such as `Name` for `name`, gets the `name` line, which points to the line where the variable was made. `no-input` shows only on a Check that doesn't pass, so a correct program never sees it.
 
 ## 5. Progress
 
@@ -382,8 +395,10 @@ The common Chapter 1 errors are:
     },
     {
       "id": "c1", "kind": "checkpoint", "title": "Sign the crew in",
-      "task": ["Ask for a crew member's name. ...", "Your lines should look like the example run."],
-      "starter": { "code": [], "answers": ["Jordan"] },
+      "story": ["The crew is waiting at the front door of the tech center. ..."],
+      "story_passed": ["Everyone is signed in. ..."],
+      "task": ["Ask for a crew member's name. ...", "Lines that start with `#` are notes for you. ...", "Your lines should look like the example run."],
+      "starter": { "code": ["# Ask for the name and save it.", "name = input(\"Name: \")", "..."], "answers": ["Jordan"] },
       "example_run": [{ "prompt": "Name: ", "answer": "Jordan" }, { "out": "Crew member: Jordan" }, { "out": "Status: ready" }],
       "sets": [
         { "answers": ["Jordan"], "expected": ["Crew member: Jordan", "Status: ready"] },
@@ -398,7 +413,9 @@ The common Chapter 1 errors are:
 }
 ```
 
-Code is stored as a list of lines so changes read clearly in a diff. Text in backticks shows as code on the page. The intro shows on the first lesson, and the outro on the chapter complete screen. A checkpoint opens when every lesson before it in `steps` is done and the checkpoint before it is passed, so the step order alone decides what opens when. The journal opens when every step is done or passed.
+Code is stored as a list of lines so changes read clearly in a diff. Text in backticks shows as code on the page. The intro shows on the first lesson, and the outro on the chapter complete screen. A checkpoint's `story` shows above its task, and its `story_passed` in the Check result each time a Check passes. A checkpoint opens when every lesson before it in `steps` is done and the checkpoint before it is passed, so the step order alone decides what opens when. The journal opens when every step is done or passed.
+
+Step ids never change once a chapter is live, since saved progress and save codes use them. The step row numbers lessons and checkpoints by their place in the chapter, not by id. So in Chapter 1, the numbers lesson kept the id `l3` when it moved to fourth place, and the joining text lesson, third in place, has the id `l4`.
 
 ### 5.2 Saved state
 
@@ -408,7 +425,7 @@ Code is stored as a list of lines so changes read clearly in a diff. Text in bac
   "theme": "system",
   "chapters": {
     "ch1": {
-      "lessonsDone": ["l1", "l2", "l3"],
+      "lessonsDone": ["l1", "l2", "l3", "l4"],
       "editors": { "l1": { "code": "...", "answers": "..." }, "c1": { "code": "...", "answers": "..." } },
       "checkpoints": {
         "c1": { "failedChecks": 1, "lastFailedHash": "9f2c41aa", "hintsOpened": 0, "solutionViewed": false, "passed": true, "points": 7 }
@@ -419,7 +436,7 @@ Code is stored as a list of lines so changes read clearly in a diff. Text in bac
 }
 ```
 
-`theme` is `system`, `light`, or `dark`. `points` is 0, 5, 7, or 10, and `lastFailedHash` is 8 hex characters or `null`. Storage and save codes accept only a state with this shape. Anything else starts empty.
+`theme` is `system`, `light`, or `dark`. `points` is 0, 5, 7, or 10, and `lastFailedHash` is 8 hex characters or `null`. Storage and save codes accept only a state with this shape. Anything else starts empty. The `playtest` change kept this shape, and a free Check (R-41) leaves no trace in it, so progress saved before that change still loads (R-45).
 
 A checkpoint's status comes from this record: Locked, Open, Earned (passed, solution not viewed), or Reviewed (passed after viewing the solution).
 
@@ -438,6 +455,7 @@ hintsOpen(cp)          // cp.failedChecks >= 1
 solutionOpen(cp)       // cp.failedChecks >= 3
 afterTry(cp)           // returns cp unchanged
 isRepeat(cp, code)     // not passed, and the code matches the last Check that didn't pass
+isFree(code, starter)  // nothing but comments, spaces, and blank lines, or the same as the starter after normalize
 afterCheck(cp, passed, code)
   // already passed: unchanged
   // passed now: { ...cp, passed: true, points: pointsFor(cp) }
@@ -448,6 +466,8 @@ viewSolution(cp)       // records the view, if the solution is open and the chec
 ```
 
 `normalize(code)` removes spaces at the end of each line and drops blank lines. `hash` is the 32-bit FNV-1a in `hash.js`, shared with the save code, so the record stays short.
+
+The page asks `isFree` before a Check runs. A free Check doesn't run the code and leaves the record as it was, so it never counts as an attempt, opens hints, or changes points. A comment line is one whose first character other than a space or a tab is `#`. How points work says: "A Check on an empty editor, or on starter code you haven't changed, doesn't count."
 
 The page reads the checkpoint record after a Check finishes, not before it starts. Hints and the worked solution stay usable while a Check runs, and what the scholar opened then still counts. If the scholar moves to another step while a Check runs, the result is still saved, and the step row and points update. A Check that started before Start fresh or a save-code restore is dropped, so it can't write old progress into the new state.
 
@@ -464,6 +484,9 @@ Vitest cases:
 | Passes, then Checks 5 more times | 10 in total |
 | Checks the same code 4 times without passing, then fixes it and passes | 7 (the count is 1, and the solution stays locked) |
 | Passes, restores a save code, Checks again | Unchanged |
+| Checks an empty editor twice, then passes on the first Check with code | 10 |
+| Checks code that is only comments, then passes | 10 |
+| Checks the unchanged starter, then 1 Check not passed with no hints, then passes | 7 |
 
 Before the solution opens, the page says so in plain words: "If you open the worked solution, this checkpoint is marked Reviewed and earns 0 Pioneer Points. You still finish it with a Check." with Open the solution and Keep working. The hint button doesn't warn about the +2 bonus. The rule is in "How points work," so scholars aren't steered away from hints in the moment.
 
@@ -488,7 +511,7 @@ Current progress summary
 Copied: 2027-01-12
 
 Chapter 1: Open the Doors
-Lessons: 3 of 3
+Lessons: 4 of 4
 Checkpoints passed: 3 of 3
   Sign the crew in: Earned, 10 points
   Post the jobs: Earned, 7 points
@@ -525,37 +548,46 @@ Chapter screen at 1366 by 768, checkpoint view:
 +------------------------------------------------------------------------------------+
 | Current  /Chapter 1: Open the Doors/ [Pioneer Points 17] [Copy my progress] [More] |
 +------------------------------------------------------------------------------------+
-| L1 Done - L2 Done - L3 Done - C1 Open - C2 Locked - C3 Locked - Journal Locked     |
+| L1 Done-L2 Done-C1 Open-L3 Open-C2 Locked-L4 Open-C3 Locked-Journal Locked         |
 +-----------------------------------+------------------------------------------------+
 | Checkpoint 1: Sign the crew in    | main.py                                        |
 |                                   | +--+-----------------------------------------+ |
-| Ask for a crew member's name.     | | 1| name = input("Name: ")                  | |
-| Print Crew member: and the name.  | | 2|                                         | |
-| Then print Status: ready.         | +--+-----------------------------------------+ |
-|                                   | To leave the editor, press Esc, then Tab.      |
-| Example run                       | Answers, one per line                          |
-| +-------------------------------+ | +--------------------------------------------+ |
-| | Name: Jordan                  | | | Jordan                                     | |
+| The crew is waiting at the front  | | 1| # Ask for the name and save it.         | |
+| door of the tech center. Before   | | 2| name = input("Name: ")                  | |
+| anyone goes in, each person signs | | 3| # Print the crew member line.           | |
+| in on the old laptop.             | | 4| Print("Crew member:", name)             | |
+|                                   | | 5| # Print the status line.                | |
+| Ask for a crew member's name.     | | 6|                                         | |
+| Print Crew member: and the name.  | +--+-----------------------------------------+ |
+| Then print Status: ready.         | To leave the editor, press Esc, then Tab.      |
+| Lines that start with # are notes | Answers, one per line                          |
+| for you. Python skips them.       | +--------------------------------------------+ |
+|                                   | | Jordan                                     | |
+| Example run                       | +--------------------------------------------+ |
+| +-------------------------------+ | [ Try ]  [ Check ]  Ctrl+Enter runs Try.       |
+| | Name: Jordan                  | | Output  From Try. Try never counts as a Check. |
 | | Crew member: Jordan           | | +--------------------------------------------+ |
-| | Status: ready                 | | [ Try ]  [ Check ]  Ctrl+Enter runs Try.       |
-| +-------------------------------+ | Output  From Try. Try never counts as a Check. |
-|                                   | +--------------------------------------------+ |
-| Hints                             | | Name: Jordan                               | |
-| [Show a hint (1 of 3)]            | | Crew member: Jordan                        | |
-| [See the worked solution]         | +--------------------------------------------+ |
-| How points work                   | Keeper: Your code asked for more answers ...   |
+| | Status: ready                 | | | Name: Jordan                               | |
+| +-------------------------------+ | +--------------------------------------------+ |
+|                                   | Keeper: Python doesn't know Print on line 4.   |
+| Hints                             | Capitals matter in Python, so Print and ...    |
+| [Show a hint (1 of 3)]            | main.py, line 4                                |
+| [See the worked solution]         |                                                |
+| How points work                   |                                                |
 +-----------------------------------+------------------------------------------------+
 ```
 
-The header is a navy bar with "Current," the chapter title in a DPA Green block, the points in a gold chip, Copy my progress, and More. The step row runs across the page under the header as seven stops: three lessons, three checkpoints, and the crew journal. Each stop names its step in full ("Lesson 1," "Checkpoint 1," "Crew journal") and its state in words, never by color alone, with the points for a passed checkpoint. A line joins the stops. It is solid up to the current step and dashed after it. Locked stops can't be opened.
+The header is a navy bar with "Current," the chapter title in a DPA Green block, the points in a gold chip, Copy my progress, and More. The step row runs across the page under the header as eight stops, in chapter order: Lesson 1, Lesson 2, Checkpoint 1, Lesson 3, Checkpoint 2, Lesson 4, Checkpoint 3, and Crew journal. Each stop names its step in full ("Lesson 1," "Checkpoint 1," "Crew journal") and its state in words, never by color alone, with the points for a passed checkpoint. A line joins the stops. It is solid up to the current step and dashed after it. Locked stops can't be opened.
 
 The lesson view uses the same frame. The left side holds the lesson heading, the chapter intro on the first lesson, the lesson text, and "Try this." The right side has the editor, Answers, Run, Reset example, a note that Ctrl+Enter runs the example, Next, the output, and Keeper.
 
-In the checkpoint view, the left side holds the task and the example run, and under it the hints panel: a note that hints show up after a Check that doesn't pass, the hints opened so far, the hint button, the worked solution button, the read-only solution once opened, and How points work. The right side holds the editor, Answers, Try and Check (both primary buttons), the Check result, the output, and Keeper. The output says where it came from: "From Try. Try never counts as a Check." or "From Check, answer set 2 of 3." If code printed nothing, it says "Your code ran. It printed nothing."
+In the checkpoint view, the left side holds the story line, the task, and the example run, and under it the hints panel: a note that hints show up after a Check that doesn't pass, the hints opened so far, the hint button, the worked solution button, the read-only solution once opened, and How points work. The right side holds the editor, Answers, Try and Check (both primary buttons), the Check result, the output, and Keeper. The output says where it came from: "From Try. Try never counts as a Check." or "From Check, answer set 2 of 3." If code printed nothing, it says "Your code ran. It printed nothing."
 
-The Check result has a heading in words. "Check passed" says the points earned, that the checkpoint is Reviewed, or that it already has its points, with Go to the next step. "Not yet" says which answer set didn't match, stopped with an error, or ran too long, and notes when the code is the same as the last Check. For a set that didn't match, it lists the answers it used, the lines the Check looks for, and the lines the code printed, then the first line it couldn't find, and the near-match view with a `^` under the first character that differs.
+The Check result has a heading in words. "Check passed" shows the checkpoint's line or two on what changed in the center, then says the points earned, that the checkpoint is Reviewed, or that it already has its points, with Go to the next step. "Not yet" says which answer set didn't match, stopped with an error, or ran too long, and notes when the code is the same as the last Check. When the code never called `input()`, Keeper says so. For a set that didn't match, it lists the answers it used, the lines the Check looks for, and the lines the code printed, then the first line it couldn't find, and the near-match view with a `^` under the first character that differs.
 
-The look follows mockup A, `docs/mockups/mockup-a-route.html`. At 1366 by 768 the checkpoint screen matches it closely, and `e2e/access.spec.js` checks the match.
+A Check on an empty editor or on the unchanged starter doesn't run. Its result is headed "Nothing to check yet" and says "Add your own code first, then press Check. This Check didn't count, so your points stay the same." The output and Keeper stay as they were.
+
+The look follows mockup A, `docs/mockups/mockup-a-route.html`. The mockup's step row has seven stops and the game's has eight, so each stop is narrower, and the game adds the story line above the task. Apart from those, the checkpoint screen at 1366 by 768 matches the mockup closely, and `e2e/access.spec.js` checks the match.
 
 At 900 CSS pixels wide or less (a 1366 screen at 150% zoom or more), the page becomes one column: task, then the code side, then hints. The step row wraps into a grid without the joining line, the header wraps to two rows, and the banner shortens to "Chapter 1."
 
@@ -626,17 +658,28 @@ The text lives in `game/chapters/chapter-1.json` and passes the text checks in R
 | --- | --- | --- | --- | --- |
 | L1 | Say it with print | `print()` shows a line of text. A variable is a name that holds a value. | `place = "the tech center"`<br>`print("The crew is at", place)` | Change `place` to your own words. Run it again. |
 | L2 | Ask with input | `input()` asks a question and waits for an answer. The answer is always text. | `name = input("What is your name? ")`<br>`print("Welcome to the crew,", name)`<br>Answers: `Jordan` | Change the answer in the Answers box. Run it again. |
-| L3 | Text and numbers | `int()` turns text into a number. `str()` turns a number into text. Math works on numbers. | `rooms = int(input("How many rooms? "))`<br>`lights = rooms * 4`<br>`print("Lights to check: " + str(lights))`<br>Answers: `3` | Take out `str(` and its `)`. Run it, and read what Keeper says. Then put it back. |
+| L3 | Join text with + | `+` joins pieces of text into one piece. It adds no spaces. Put the spaces you want inside the quotes. | `room = input("Which room? ")`<br>`print("The " + room + " is dark.")`<br>Answers: `computer lab` | In line 2, delete the space after `The`. Run it, and look at the output. Then put the space back. |
+| L4 | Text and numbers | `int()` turns text into a number. `str()` turns a number into text. Math works on numbers. | `rooms = int(input("How many rooms? "))`<br>`lights = rooms * 4`<br>`print("Lights to check: " + str(lights))`<br>Answers: `3` | Take out `str(` and its `)`. Run it, and read what Keeper says. Then put it back. |
 
-L3's "Try this" shows scholars a Keeper message on purpose, before any checkpoint counts.
+The steps run L1, L2, C1, L3, C2, L4, C3, then the crew journal. Saved progress uses step ids, so L3 has the id `l4`, and L4 keeps `l3`, the id it had before it moved (section 5.1).
 
-**Checkpoints.** Each starts with an empty editor and the first set's answers in the Answers box. Each task ends with "Your lines should look like the example run."
+L3's "Try this" shows the space that `+` leaves out, just before C2 needs it. L4's "Try this" shows scholars a Keeper message on purpose, in a lesson, where nothing counts.
+
+**Checkpoints.** Each opens with a story line above the task and starts with its starter code, with the first set's answers in the Answers box. Each task ends with "Your lines should look like the example run." No lesson teaches `#`, so C1's task also says "Lines that start with `#` are notes for you. Python skips them."
 
 | Step | Title | Task | Example run prompts | Answer sets and expected lines |
 | --- | --- | --- | --- | --- |
-| C1 | Sign the crew in | Ask for a crew member's name. Print `Crew member:` and the name. Then print `Status: ready`. | `Name: ` | `Jordan` gives `Crew member: Jordan`, `Status: ready`<br>`Sam Lee` gives `Crew member: Sam Lee`, `Status: ready`<br>`Ana` gives `Crew member: Ana`, `Status: ready` |
+| C1 | Sign the crew in | Ask for a crew member's name. Print `Crew member:` and the name. Then print `Status: ready`. Lines that start with `#` are notes for you. Python skips them. | `Name: ` | `Jordan` gives `Crew member: Jordan`, `Status: ready`<br>`Sam Lee` gives `Crew member: Sam Lee`, `Status: ready`<br>`Ana` gives `Crew member: Ana`, `Status: ready` |
 | C2 | Post the jobs | Ask for a name, then a job. Print one line, like `Jordan is on wiring.` | `Name: `, `Job: ` | `Jordan`, `wiring` gives `Jordan is on wiring.`<br>`Sam`, `the radio` gives `Sam is on the radio.`<br>`Ana`, `snacks` gives `Ana is on snacks.` |
 | C3 | Count the power | Ask how many rooms there are. Then ask how many lights are in each room. Print the lights to check. Each light needs 2 batteries. Print the batteries needed too. | `How many rooms? `, `Lights in each room? ` | `3`, `4` gives `Lights to check: 12`, `Batteries needed: 24`<br>`5`, `2` gives `Lights to check: 10`, `Batteries needed: 20`<br>`1`, `6` gives `Lights to check: 6`, `Batteries needed: 12` |
+
+**Story lines and starters.** The help fades: C1's starter has notes and the line that reads the name, C2's has notes only, and C3's is empty. No starter passes a Check as it is.
+
+| Step | Opens with | When a Check passes | Starter code |
+| --- | --- | --- | --- |
+| C1 | The crew is waiting at the front door of the tech center. Before anyone goes in, each person signs in on the old laptop. | Everyone is signed in. The front door unlocks, and the crew steps inside with flashlights. | `# Ask for the name and save it.`<br>`name = input("Name: ")`<br>`# Print the crew member line.`<br>(empty line)<br>`# Print the status line.`<br>(empty line) |
+| C2 | The center is dark, and there is a lot to fix. The crew needs a job list, so each person knows where to start. | The job list is up on the laptop screen. The crew splits up, and the wiring work begins. | `# Ask for a name.`<br>`# Ask for a job.`<br>`# Print one line with the name and the job.` |
+| C3 | The crew found a box of batteries for the room lights. Before they hand them out, they need to know how many. | The lights come on, room by room. The crew opens the doors, and the people waiting outside come in. | Empty |
 
 **Hints and worked solutions.** Each checkpoint has three hints, from a nudge to a near-answer, and a worked solution with two notes.
 
@@ -644,7 +687,7 @@ L3's "Try this" shows scholars a Keeper message on purpose, before any checkpoin
 
 Hints:
 
-1. Start by asking for the name with `input()`. Save the answer in a variable, like `name`.
+1. Line 2 already asks for the name and saves it in `name`. Use `name` in your first `print()` line.
 2. Your code needs two `print()` lines. The first one shows the name. The second one always shows `Status: ready`.
 3. A comma in `print()` puts one space between the parts. So `print("Crew member:", name)` shows `Crew member: Jordan`.
 
@@ -682,7 +725,7 @@ Notes:
 1. `+` joins text just as it is, so the spaces go inside the quotes.
 2. The period comes right after `job`, with no space before it.
 
-C2 is where scholars meet the space a comma adds. A line like `Jordan is on wiring .` gets the near-match pointer from R-13, aimed at the space before the period.
+L3 shows that `+` adds no space, just before C2. C2 is where scholars use it, since a comma would put a space before the period. A line like `Jordan is on wiring .` gets the near-match pointer from R-13, aimed at the space before the period.
 
 **C3, Count the power**
 
@@ -759,15 +802,15 @@ CI runs on every push to any branch (`.github/workflows/ci.yml`). gitleaks scans
 | --- | --- | --- |
 | INT-01 | `e2e/load.spec.js`: Pyodide loads from the site under the CSP, run buttons wait for it, and lesson 1's example becomes ready with no sign-in, with the local time logged. The size report from `npm run build`. | A timed cold load on a school Chromebook over school wifi (R-03). 10 or more Chromebooks at once, timing the slowest. The oldest Chrome in the fleet. |
 | INT-02 | `e2e/timeout.spec.js`: `while True: pass` through Try and through Check stops within 5 seconds, typing and Tab work during the run, and the next run works after the restart. `tests/js/keeper.test.js`: the timeout line. | The restart time after a timeout on an older Chromebook. |
-| INT-03 | pytest: `tests/checker/test_run.py`, `test_match.py` (the cases in 4.3, any prompt wording, hard-coded output), and `tests/content/test_chapter_data.py` (sets differ, reference solutions pass). `e2e/checkpoint.spec.js`. | |
-| INT-04 | pytest: `tests/checker/test_errors.py`, with real programs from `tests/fixtures/error-programs.json` for every rule, rule order, and Debug First, and `tests/content/test_text_rules.py`. Vitest: `keeper.test.js`, and `pyodide-parity.test.js`, which runs every error program inside Pyodide 0.26.4. `e2e/running.spec.js`. | Jeff reads every Keeper line. |
-| INT-05 | Vitest: `progress.test.js` (the paths in 5.3, unlocking, Try, repeat Checks) and `engine.test.js`. `e2e/checkpoint.spec.js`, including a hint or the solution opened while a Check runs. | |
-| INT-06 | Vitest: `storage.test.js`, `savecode.test.js`, `summary.test.js`. `e2e/saving.spec.js`: refresh, journal, the clipboard and its fallback, a restore in a fresh browser profile, Start fresh, blocked storage, the start screen, and Start fresh or a restore during a Check. | A restore on a second Chromebook. |
+| INT-03 | pytest: `tests/checker/test_run.py`, `test_match.py` (the cases in 4.3, any prompt wording, hard-coded output), and `tests/content/test_chapter_data.py` (sets differ, reference solutions pass, no starter passes). `e2e/checkpoint.spec.js`, including the `no-input` line and the story lines. | |
+| INT-04 | pytest: `tests/checker/test_errors.py`, with real programs from `tests/fixtures/error-programs.json` for every rule, `capital` and `curly` included, rule order, and Debug First, and `tests/content/test_text_rules.py`. Vitest: `keeper.test.js`, and `pyodide-parity.test.js`, which runs every error program inside Pyodide 0.26.4. `e2e/running.spec.js`. | Jeff reads every Keeper line. |
+| INT-05 | Vitest: `progress.test.js` (the paths in 5.3, unlocking, Try, repeat Checks, free Checks) and `engine.test.js`. `e2e/checkpoint.spec.js`, including a hint or the solution opened while a Check runs, and a free Check on an empty editor or the unchanged starter. | |
+| INT-06 | Vitest: `storage.test.js`, `savecode.test.js`, `summary.test.js`, including a saved state and a save code from the three-lesson Chapter 1 (R-45). `e2e/saving.spec.js`: refresh, journal, the clipboard and its fallback, a restore in a fresh browser profile, Start fresh, blocked storage, the start screen, and Start fresh or a restore during a Check. | A restore on a second Chromebook. |
 | INT-07 | The request guard in every Playwright test. `e2e/network.spec.js`: the headers, caching, and the `.wasm` type. | |
 | INT-08 | The console guard in every Playwright test. | A full run on a school Chromebook with the console open. The playtest. |
-| INT-09 | `e2e/access.spec.js`: keyboard-only Checkpoint 1, Ctrl+Enter, dialog focus, axe AA contrast on 15 screens and dialogs in both modes, 683 by 384 with one column, the theme, and the match with mockup A. | A look at 200% zoom on a Chromebook. |
+| INT-09 | `e2e/access.spec.js`: keyboard-only Checkpoint 1, from the start screen through filling in the starter, Ctrl+Enter, dialog focus, axe AA contrast on 17 screens and dialogs in both modes (a passing Check with its center line and a free Check among them), 683 by 384 with one column and the step row as a grid, the theme, and the match with mockup A, including the eight stops on one row at 1366 by 768. | A look at 200% zoom on a Chromebook. |
 
-Also: `e2e/lessons.spec.js` covers R-08 and R-09, `tests/content/test_unit3_only.py` covers R-39, and `e2e/dev.spec.js` checks that `npm run dev` reaches the start screen with Python ready.
+Also: `e2e/lessons.spec.js` covers R-08 and R-09, `tests/content/test_unit3_only.py` covers R-39, including what each checkpoint and lesson example may use, and `e2e/dev.spec.js` checks that `npm run dev` reaches the start screen with Python ready.
 
 **Playtest notes** go in `docs/playtests/YYYY-MM-DD-chapter-1.md`. Each lists the date, grade levels, number of scholars, minutes to finish (fastest and slowest), where scholars got stuck, quotes with no names, and the changes made.
 
@@ -776,7 +819,8 @@ Also: `e2e/lessons.spec.js` covers R-08 and R-09, `tests/content/test_unit3_only
 - **Live on Vercel, with checks left.** The game is at https://current-omega-beige.vercel.app/, built with the Framework Preset Other, `npm run build`, and the output folder `dist`. On 2026-12-21 every response, the 404 included, sent the headers in section 8, `.wasm` files came as `application/wasm` with Brotli compression and a year's `immutable` caching, a signed-out visitor got no Vercel scripts, and all the Playwright tests passed against the site with `BASE_URL`. Still to do: open the site on a school Chromebook on the school network, and if Vercel is blocked, move the game to Render, which has no config yet. Confirm in the Vercel dashboard that the Toolbar, Analytics, and Speed Insights are off, and check that Vercel's Hobby terms cover a free classroom game.
 - **Not checked on school Chromebooks yet.** The timed cold load (R-03). A class of 25 to 30 Chromebooks pulling Pyodide over one wifi network at once. The oldest Chrome version in the fleet, since Pyodide needs a fairly recent one; ask IT. The restart time after a timeout on an older Chromebook (240 to 790 ms locally). A restore on a second Chromebook, a look at 200% zoom, a full run with the console open, and the playtest (R-40), planned for January 2027.
 - **Chromebook sign-in.** Do scholars sign in to Chromebooks with their own school accounts, and do the Chromebooks erase data at sign-out? Ask IT. The design works either way, but the answer decides whether the save code is the only way to continue from one class to the next.
-- **Lessons first.** Chapter 1 runs its lessons, then its checkpoints. Revisit with the playtest notes.
+- **Lesson order and starters.** Before the playtest, Chapter 1 moved from all its lessons first to lessons and checkpoints taking turns, with starters that fade and story lines at each checkpoint (the `playtest` change). The playtest notes will show whether these work, and whether four lessons still fit one class period.
+- **Waiting for the playtest.** A picture of the center that lights up, which section 1.6 rules out for now, and a button that puts a checkpoint's starter back.
 - **Brand.** The hex values are estimates from slides. Check them against the DPA brand file before the site is public.
-- **Content sign-off.** `docs/STATUS.md` records no sign-off yet from Jeff on the Chapter 1 text (section 7), the Keeper lines (section 4.4), or the `ui.json` labels.
+- **Content sign-off.** `docs/STATUS.md` records no sign-off yet from Jeff on the Chapter 1 text (section 7), the Keeper lines (section 4.4), or the `ui.json` labels. That includes the `playtest` change's new text: the story lines, Lesson 3, the starters and their notes, C1's first hint, the `capital`, `curly`, and `no-input` Keeper lines, and the free Check note.
 - **Story doc.** `docs/TECH_STACK.md` names `Current_Design.md` for the story and chapter map, but it isn't in the repo.

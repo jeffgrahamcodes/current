@@ -6,6 +6,7 @@ import {
   checkpointStatus,
   codeHash,
   hintsOpen,
+  isFree,
   isRepeat,
   newRecord,
   openHint,
@@ -21,7 +22,20 @@ const changed = () => `print("try ${++version}")`;
 const fail = (cp, code = changed()) => afterCheck(cp, false, code);
 const pass = (cp, code = changed()) => afterCheck(cp, true, code);
 
-describe("the nine paths in spec 5.3 (R-21)", () => {
+// The page asks isFree first, and only a Check that isn't free reaches afterCheck (spec 5.3).
+const checkLikeThePage = (cp, code, passed, starter = "") =>
+  isFree(code, starter) ? cp : afterCheck(cp, passed, code);
+
+const C1_STARTER = [
+  "# Ask for the name and save it.",
+  'name = input("Name: ")',
+  "# Print the crew member line.",
+  "",
+  "# Print the status line.",
+  "",
+].join("\n");
+
+describe("the paths in spec 5.3 (R-21)", () => {
   it("passes on the first Check: 10", () => {
     const cp = pass(newRecord());
     expect(cp.points).toBe(10);
@@ -76,6 +90,67 @@ describe("the nine paths in spec 5.3 (R-21)", () => {
     const restored = JSON.parse(JSON.stringify(passed));
     expect(afterCheck(restored, false, changed())).toEqual(passed);
     expect(afterCheck(restored, true, changed())).toEqual(passed);
+  });
+
+  it("Checks an empty editor twice, then passes on the first Check with code: 10", () => {
+    let cp = checkLikeThePage(newRecord(), "", false);
+    cp = checkLikeThePage(cp, "\n  \n", false);
+    expect(hintsOpen(cp)).toBe(false);
+    expect(checkLikeThePage(cp, changed(), true).points).toBe(10);
+  });
+
+  it("Checks code that is only comments, then passes: 10", () => {
+    const cp = checkLikeThePage(newRecord(), "# Ask for the name.\n# Then print it.", false);
+    expect(checkLikeThePage(cp, changed(), true).points).toBe(10);
+  });
+
+  it("Checks the unchanged starter, then 1 Check not passed with no hints, then passes: 7", () => {
+    let cp = checkLikeThePage(newRecord(), C1_STARTER, false, C1_STARTER);
+    expect(cp).toEqual(newRecord());
+    cp = checkLikeThePage(cp, C1_STARTER + 'print("Crew member:")', false, C1_STARTER);
+    expect(cp.failedChecks).toBe(1);
+    expect(checkLikeThePage(cp, changed(), true, C1_STARTER).points).toBe(7);
+  });
+});
+
+describe("free Checks (R-41)", () => {
+  it("empty code, and code with only spaces and blank lines, is free", () => {
+    for (const code of ["", "   ", "\n\n", "  \n\t\n   \n"]) expect(isFree(code, C1_STARTER)).toBe(true);
+  });
+
+  it("code with only comments is free, indented comments too", () => {
+    expect(isFree("# A note.", "")).toBe(true);
+    expect(isFree("# A note.\n\n    # Another note.\n\t# And one more.", "")).toBe(true);
+  });
+
+  it("the starter as it is is free", () => {
+    expect(isFree(C1_STARTER, C1_STARTER)).toBe(true);
+  });
+
+  it("the starter with spaces at line ends and extra blank lines is free", () => {
+    const padded = "\n" + C1_STARTER.split("\n").join("   \n\n") + "\n\n";
+    expect(isFree(padded, C1_STARTER)).toBe(true);
+  });
+
+  it("one line of code is not free", () => {
+    expect(isFree('print("Status: ready")', "")).toBe(false);
+    expect(isFree('print("Status: ready")', C1_STARTER)).toBe(false);
+  });
+
+  it("the starter with a line changed is not free", () => {
+    expect(isFree(C1_STARTER.replace('"Name: "', '"Name? "'), C1_STARTER)).toBe(false);
+    expect(isFree(C1_STARTER.replace("# Print the status line.", "# Print the status."), C1_STARTER)).toBe(false);
+  });
+
+  it("a comment with a line of code is not free", () => {
+    expect(isFree('# A note.\nprint("hi")', "")).toBe(false);
+    expect(isFree('print("hi")  # A note.', "")).toBe(false);
+  });
+
+  it("a starter that is all notes is free as it is, and free once emptied", () => {
+    const notes = "# Ask for a name.\n# Ask for a job.\n# Print one line with the name and the job.";
+    expect(isFree(notes, notes)).toBe(true);
+    expect(isFree("", notes)).toBe(true);
   });
 });
 

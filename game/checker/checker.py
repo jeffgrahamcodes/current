@@ -23,16 +23,18 @@ MAX_LINES = 2000
 MAX_CHARS = 50000
 
 # Each Keeper rule, in the order classify_error checks them, with the placeholders
-# its line in text/keeper.json may use. "timeout" comes from runner.js, and
-# "eof-check" from check_student, but both are listed so keeper.json covers them.
+# its line in text/keeper.json may use. "timeout" comes from runner.js, and "eof-check"
+# and "no-input" from check_student, but they are listed so keeper.json covers them.
 RULES = {
     "timeout": [],
     "eof-try": [],
     "eof-check": ["count"],
     "indent": ["line"],
+    "curly": ["line"],
     "quote": ["line"],
     "paren": ["line"],
     "syntax": ["line"],
+    "capital": ["name", "line", "fix"],
     "name": ["name", "line"],
     "text-math": ["line"],
     "mix": ["line"],
@@ -41,7 +43,13 @@ RULES = {
     "zero": ["line"],
     "too-much": [],
     "debug-first": [],
+    "no-input": [],
 }
+
+CURLY_QUOTES = "“”‘’"
+
+# A NameError for one of these with a stray capital, such as Print, gets the capital rule.
+PUBLIC_BUILTINS = frozenset(name for name in vars(builtins) if not name.startswith("_"))
 
 
 class OutputLimit(BaseException):
@@ -141,7 +149,7 @@ def classify_error(exc):
     if isinstance(exc, SyntaxError):
         return _syntax_rule(exc), {}
     if isinstance(exc, NameError):
-        return "name", {"name": _missing_name(exc)}
+        return _name_rule(_missing_name(exc))
     if isinstance(exc, TypeError) and (rule := _math_on_text_rule(str(exc))):
         return rule, {}
     if isinstance(exc, ValueError) and (found := _INT_LITERAL.match(str(exc))):
@@ -154,12 +162,33 @@ def classify_error(exc):
 def _syntax_rule(exc):
     if isinstance(exc, IndentationError):
         return "indent"
+    if _has_curly_quote(exc):
+        return "curly"
     message = exc.msg or ""
     if "unterminated string literal" in message or "unterminated triple-quoted" in message:
         return "quote"
     if "was never closed" in message or "unmatched" in message:
         return "paren"
     return "syntax"
+
+
+def _has_curly_quote(exc):
+    """Python calls a curly quote an invalid character. With a straight quote to open the text
+    and a curly one to close it, Python sees a quote that never closes, so look at the line."""
+    message = exc.msg or ""
+    if message.startswith("invalid character"):
+        return any(quote in message for quote in CURLY_QUOTES)
+    if "unterminated string literal" in message:
+        return any(quote in (exc.text or "") for quote in CURLY_QUOTES)
+    return False
+
+
+def _name_rule(name):
+    """capital for a built-in with a stray capital, such as Print, else name."""
+    fix = name.lower()
+    if fix != name and fix in PUBLIC_BUILTINS:
+        return "capital", {"name": name, "fix": fix}
+    return "name", {"name": name}
 
 
 def _missing_name(exc):
@@ -277,10 +306,15 @@ def _compare(expected, got):
     return None, None
 
 
+def _never_asked(transcript):
+    return not any("prompt" in entry for entry in transcript)
+
+
 def check_student(code, sets_json):
     """Runs code once per answer set and stops at the first set that doesn't pass.
 
-    Returns JSON {passed, sets: [{answers, expected, got, transcript, error, passed, missing, near}]}.
+    Returns JSON {passed, sets: [{answers, expected, got, transcript, error, passed, missing, near, no_input}]}.
+    no_input is true when a set with answers didn't pass, ran with no error, and never called input().
     """
     sets = json.loads(sets_json)
     results = []
@@ -291,6 +325,7 @@ def check_student(code, sets_json):
             error = {**error, "rule": "eof-check", "detail": {"count": len(answer_set["answers"])}}
         missing, near = _compare(answer_set["expected"], run["lines"])
         passed = error is None and missing is None
+        no_input = not passed and error is None and bool(answer_set["answers"]) and _never_asked(run["transcript"])
         results.append(
             {
                 "answers": answer_set["answers"],
@@ -301,6 +336,7 @@ def check_student(code, sets_json):
                 "passed": passed,
                 "missing": missing,
                 "near": near,
+                "no_input": no_input,
             }
         )
         if not passed:

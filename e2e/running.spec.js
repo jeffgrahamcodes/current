@@ -76,3 +76,23 @@ test("an EOFError shows its Keeper line and Python's own error line (R-14, R-16)
   await expect(keeperBox(page).locator("code.raw")).toHaveText("EOFError: EOF when reading a line");
   await expect(outputPanel(page)).toHaveText("Name: Jordan\nJob:");
 });
+
+test("a built-in with a stray capital shows the capital line and the line number (R-16, CP-5)", async ({ page }) => {
+  await writeCode(page, ['name = input("Name: ")', 'Print("Crew member:", name)']);
+  await answersBox(page).fill("Jordan");
+  await page.getByRole("button", { name: "Try", exact: true }).click();
+  await expect(keeperBox(page)).toContainText(
+    "Python doesn't know Print on line 2. Capitals matter in Python, so Print and print are different names. Use print, all in lowercase.",
+  );
+  await expect(keeperBox(page)).toContainText("main.py, line 2");
+});
+
+test("curly quotes pasted from a document show the curly line (R-16, CP-5)", async ({ page }) => {
+  // The quotes around Hi are curly, as a document makes them.
+  await writeCode(page, ['print("Crew member:")', "print(“Hi”)"]);
+  await page.getByRole("button", { name: "Try", exact: true }).click();
+  await expect(keeperBox(page)).toContainText(
+    "Line 2 has a curly quote, which often comes from text pasted from a document. Python only reads straight quotes.",
+  );
+  await expect(keeperBox(page)).toContainText("main.py, line 2");
+});

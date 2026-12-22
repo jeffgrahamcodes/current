@@ -16,3 +16,14 @@ export function keeperMessage(error, keeper) {
     line: error.line ?? null,
   };
 }
+
+// What Keeper shows after a Check: the Check's own error (such as a timeout), the error from
+// the set that didn't pass, the no-input line when that set never called input() (R-44), or nothing.
+export function keeperAfterCheck(result) {
+  if (result.passed) return null;
+  if (result.error) return result.error;
+  const shown = result.sets.at(-1);
+  if (shown?.error) return shown.error;
+  if (shown?.no_input) return { type: "NoInput", message: "", line: null, rule: "no-input", detail: {}, text: null };
+  return null;
+}

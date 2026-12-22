@@ -20,8 +20,11 @@ export function passed(points = 10, extra = {}) {
   return record({ passed: true, points, ...extra });
 }
 
+// Every lesson done. The joining text lesson, third in place, has the id l4 (spec 5.1).
+export const ALL_LESSONS = ["l1", "l2", "l4", "l3"];
+
 export function chapterState(extra = {}) {
-  return { lessonsDone: ["l1", "l2", "l3"], editors: {}, checkpoints: {}, journal: {}, ...extra };
+  return { lessonsDone: ALL_LESSONS, editors: {}, checkpoints: {}, journal: {}, ...extra };
 }
 
 // Puts saved progress on the device, as if a scholar had played before.
@@ -84,6 +87,11 @@ export async function writeCode(page, lines) {
   await editor(page).fill(lines.join("\n"));
 }
 
+export async function check(page) {
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeEnabled();
+}
+
 // Times, inside the page, from the next click to the moment the given text appears.
 // Playwright's own polling would add up to a second to a time measured from the test.
 export async function startStopwatch(page, text) {
@@ -109,6 +117,27 @@ export async function startStopwatch(page, text) {
 export async function readStopwatch(page) {
   return page.evaluate(() => globalThis.__stopwatch.shown - globalThis.__stopwatch.clicked);
 }
+
+// Each checkpoint's story lines, from the chapter file (R-42).
+export const STORY = {
+  c1: "The crew is waiting at the front door of the tech center.",
+  c2: "The center is dark, and there is a lot to fix.",
+  c3: "The crew found a box of batteries for the room lights.",
+};
+export const STORY_PASSED = {
+  c1: "Everyone is signed in. The front door unlocks, and the crew steps inside with flashlights.",
+  c2: "The job list is up on the laptop screen.",
+  c3: "The lights come on, room by room.",
+};
+
+export const C1_STARTER = [
+  "# Ask for the name and save it.",
+  'name = input("Name: ")',
+  "# Print the crew member line.",
+  "",
+  "# Print the status line.",
+  "",
+].join("\n");
 
 export const SOLUTIONS = {
   c1: ['name = input("Name: ")', 'print("Crew member:", name)', 'print("Status: ready")'],

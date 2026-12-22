@@ -1,8 +1,13 @@
 // Checkpoints: Try, Check, hints, the worked solution, and points (INT-03, INT-05).
 import { expect, test } from "./fixtures.js";
 import {
+  C1_STARTER,
   SOLUTIONS,
+  STORY,
+  STORY_PASSED,
   answersBox,
+  check,
+  editor,
   keeperBox,
   openCheckpoint,
   outputPanel,
@@ -15,11 +20,6 @@ import {
 } from "./helpers.js";
 
 const NOT_QUITE = ['name = input("Name: ")', 'print("Crew member:" + name)', 'print("Status: ready")'];
-
-async function check(page) {
-  await page.getByRole("button", { name: "Check", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeEnabled();
-}
 
 test.beforeEach(async ({ page }) => {
   await openCheckpoint(page, 1);
@@ -144,6 +144,8 @@ test("after three Checks that don't pass, the worked solution opens with a warni
   await check(page);
   await expect(resultBox(page).getByRole("heading", { name: "Check passed" })).toBeVisible();
   await expect(resultBox(page)).toContainText("This checkpoint is marked Reviewed. It earns 0 Pioneer Points.");
+  // The center line shows for Reviewed too (R-42).
+  await expect(resultBox(page)).toContainText(STORY_PASSED.c1);
   await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText(
     "Reviewed, 0 points",
   );
@@ -161,7 +163,10 @@ test("the header total matches the points table, and How points work explains it
   await check(page);
   await expect(pointsChip(page)).toHaveText("Pioneer Points 10");
 
+  // Lessons and checkpoints take turns, so the next step after Checkpoint 1 is Lesson 3 (CP-2).
   await resultBox(page).getByRole("button", { name: "Go to the next step" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lesson 3: Join text with +");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Checkpoint 2: Post the jobs");
   await writeCode(page, ['name = input("Name: ")', 'job = input("Job: ")', 'print(name, "is on", job, ".")']);
   await answersBox(page).fill("Jordan\nwiring");
@@ -272,4 +277,136 @@ test("a Check still counts when the scholar moves to another step while it runs 
   await expect(page.getByRole("button", { name: "Show a hint (1 of 3)" })).toBeVisible();
   await page.waitForTimeout(1_000);
   expect((await readSaved(page)).chapters.ch1.checkpoints.c1).toMatchObject({ failedChecks: 1, passed: false });
+});
+
+// Story lines (R-42, CP-1).
+
+test("each checkpoint opens with its story line above the task (R-42)", async ({ page }) => {
+  for (const n of [1, 2, 3]) {
+    if (n > 1) await openCheckpoint(page, n);
+    const task = page.getByRole("region", { name: new RegExp(`Checkpoint ${n}:`) });
+    const story = task.getByText(STORY[`c${n}`], { exact: false });
+    const taskEnd = task.getByText("Your lines should look like the example run.", { exact: false });
+    await expect(story).toBeVisible();
+    const storyBox = await story.boundingBox();
+    expect(storyBox.y + storyBox.height).toBeLessThanOrEqual((await taskEnd.boundingBox()).y);
+  }
+});
+
+test("a passing Check shows the center line before the points, and again on a Check after it passed (R-42)", async ({
+  page,
+}) => {
+  await writeCode(page, SOLUTIONS.c1);
+  await check(page);
+  const result = resultBox(page);
+  await expect(result).toContainText(STORY_PASSED.c1);
+  await expect(result).toContainText("You earned 10 Pioneer Points.");
+  const text = await result.textContent();
+  expect(text.indexOf(STORY_PASSED.c1)).toBeLessThan(text.indexOf("You earned 10 Pioneer Points."));
+
+  await check(page);
+  await expect(result).toContainText("This checkpoint already has its points.");
+  await expect(result).toContainText(STORY_PASSED.c1);
+});
+
+// Starters (R-43, CP-3).
+
+test("each checkpoint starts with its starter code and the first set's answers, and the help fades (R-43)", async ({
+  page,
+}) => {
+  await expect(editor(page)).toHaveValue(C1_STARTER);
+  await expect(answersBox(page)).toHaveValue("Jordan");
+
+  await openCheckpoint(page, 2);
+  await expect(editor(page)).toHaveValue(
+    "# Ask for a name.\n# Ask for a job.\n# Print one line with the name and the job.",
+  );
+  await expect(answersBox(page)).toHaveValue("Jordan\nwiring");
+
+  await openCheckpoint(page, 3);
+  await expect(editor(page)).toHaveValue("");
+  await expect(answersBox(page)).toHaveValue("3\n4");
+});
+
+// Free Checks (R-41, CP-6).
+
+const NOTHING_YET = "Nothing to check yet";
+const FREE_NOTE = "Add your own code first, then press Check. This Check didn't count, so your points stay the same.";
+
+async function expectFree(page) {
+  const result = resultBox(page);
+  await expect(result.getByRole("heading", { name: NOTHING_YET })).toBeVisible();
+  await expect(result).toContainText(FREE_NOTE);
+  await expect(page.getByRole("button", { name: /Show a hint/ })).toHaveCount(0);
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 0");
+}
+
+test("a Check on the unchanged starter, an emptied editor, or only comments is free (R-41)", async ({ page }) => {
+  // A Try first, so the output and Keeper have something to keep.
+  await writeCode(page, ['print("Checking")', "print(nme)"]);
+  await page.getByRole("button", { name: "Try", exact: true }).click();
+  await expect(keeperBox(page)).toContainText("Python doesn't know the name nme on line 2.");
+
+  await editor(page).fill(C1_STARTER);
+  await check(page);
+  await expectFree(page);
+  await expect(resultBox(page).getByRole("heading", { name: "Not yet" })).toHaveCount(0);
+  await expect(outputPanel(page)).toHaveText("Checking");
+  await expect(page.getByText("From Try. Try never counts as a Check.")).toBeVisible();
+  await expect(keeperBox(page)).toContainText("Python doesn't know the name nme on line 2.");
+
+  // Spaces at the end of a line and blank lines don't count as changes.
+  await editor(page).fill("\n" + C1_STARTER.split("\n").join("   \n\n") + "\n");
+  await check(page);
+  await expectFree(page);
+
+  await editor(page).fill("");
+  await check(page);
+  await expectFree(page);
+
+  await writeCode(page, ["# Ask for the name.", "    # Then print it."]);
+  await check(page);
+  await expectFree(page);
+
+  await page.waitForTimeout(700);
+  expect((await readSaved(page)).chapters.ch1.checkpoints.c1).toBeUndefined();
+
+  // The next Check that doesn't pass counts as the first.
+  await writeCode(page, NOT_QUITE);
+  await check(page);
+  await expect(resultBox(page).getByRole("heading", { name: "Not yet" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show a hint (1 of 3)" })).toBeVisible();
+  await page.waitForTimeout(700);
+  expect((await readSaved(page)).chapters.ch1.checkpoints.c1).toMatchObject({ failedChecks: 1, passed: false });
+});
+
+// Keeper when code runs but never reads the answers (R-44, CP-4).
+
+const NO_INPUT_LINE = "Your code never calls input(), so it can't read the answers.";
+
+test("code that never calls input() gets Not yet on answer set 2, with Keeper's no-input line (R-44)", async ({
+  page,
+}) => {
+  await writeCode(page, ['name = "Jordan"', 'print("Crew member:", name)', 'print("Status: ready")']);
+  await check(page);
+  await expect(resultBox(page).getByRole("heading", { name: "Not yet" })).toBeVisible();
+  await expect(resultBox(page)).toContainText("Answer set 2 of 3 didn't match.");
+  await expect(keeperBox(page)).toContainText(NO_INPUT_LINE);
+  await expect(keeperBox(page)).not.toContainText("main.py, line");
+
+  // A passing Check shows no Keeper line.
+  await writeCode(page, SOLUTIONS.c1);
+  await check(page);
+  await expect(resultBox(page).getByRole("heading", { name: "Check passed" })).toBeVisible();
+  await expect(keeperBox(page)).toBeHidden();
+});
+
+test("code that calls input() but prints Jordan anyway gets Not yet without the no-input line (R-44)", async ({
+  page,
+}) => {
+  await writeCode(page, ['name = input("Name: ")', 'print("Crew member: Jordan")', 'print("Status: ready")']);
+  await check(page);
+  await expect(resultBox(page)).toContainText("Answer set 2 of 3 didn't match.");
+  await expect(keeperBox(page)).toBeHidden();
+  await expect(page.getByText(NO_INPUT_LINE)).toHaveCount(0);
 });
