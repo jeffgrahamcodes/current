@@ -359,7 +359,7 @@ Keeper also speaks when a Check doesn't pass because the code never calls `input
 | `quote` | `SyntaxError`: "unterminated string literal" or "unterminated triple-quoted" | Line {line} has a quote that never closes. Text needs a quote at the start and at the end. |
 | `paren` | `SyntaxError`: "was never closed" or "unmatched" | Line {line} has a parenthesis without a partner. Every `(` needs a `)` to close it. |
 | `syntax` | Any other `SyntaxError` | Python can't read line {line}. Look there, and on the line above, for a missing quote, parenthesis, or comma. |
-| `capital` | `NameError` for a name with a capital letter whose lowercase form is a Python built-in, such as `Print` or `Input`. `{fix}` is that lowercase form. | Python doesn't know {name} on line {line}. Capitals matter in Python, so {name} and {fix} are different names. Use {fix}, all in lowercase. |
+| `capital` | `NameError` for a name with a capital letter whose lowercase form is a public Python built-in (a name in `builtins` with no leading underscore), such as `Print` or `Input`. `{fix}` is that lowercase form. | Python doesn't know {name} on line {line}. Capitals matter in Python, so {name} and {fix} are different names. Use {fix}, all in lowercase. |
 | `name` | Any other `NameError` | Python doesn't know the name {name} on line {line}. Check the spelling against the line where you made it. If {name} is meant to be text, put quotes around it. |
 | `text-math` | `TypeError` with `'str' and 'str'`, or "can't multiply sequence by non-int of type 'str'" | Line {line} does math with text. `input()` always gives text. Use `int()` to turn it into a number first. |
 | `mix` | `TypeError`: "can only concatenate str", or "unsupported operand" with `int` or `float` and `str` | Line {line} mixes text and a number. Use `str()` to turn a number into text, or `int()` to turn text into a number. |
@@ -466,7 +466,7 @@ viewSolution(cp)       // records the view, if the solution is open and the chec
 
 `normalize(code)` removes spaces at the end of each line and drops blank lines. `hash` is the 32-bit FNV-1a in `hash.js`, shared with the save code, so the record stays short.
 
-The page asks `isFree` before a Check runs. A free Check doesn't run the code and leaves the record as it was, so it never counts as an attempt, opens hints, or changes points. A comment line is one whose first character other than a space is `#`. How points work says: "A Check on an empty editor, or on starter code you haven't changed, doesn't count."
+The page asks `isFree` before a Check runs. A free Check doesn't run the code and leaves the record as it was, so it never counts as an attempt, opens hints, or changes points. A comment line is one whose first character other than a space or a tab is `#`. How points work says: "A Check on an empty editor, or on starter code you haven't changed, doesn't count."
 
 The page reads the checkpoint record after a Check finishes, not before it starts. Hints and the worked solution stay usable while a Check runs, and what the scholar opened then still counts. If the scholar moves to another step while a Check runs, the result is still saved, and the step row and points update. A Check that started before Start fresh or a save-code restore is dropped, so it can't write old progress into the new state.
 
@@ -807,9 +807,9 @@ CI runs on every push to any branch (`.github/workflows/ci.yml`). gitleaks scans
 | INT-06 | Vitest: `storage.test.js`, `savecode.test.js`, `summary.test.js`, including a saved state and a save code from the three-lesson Chapter 1 (R-45). `e2e/saving.spec.js`: refresh, journal, the clipboard and its fallback, a restore in a fresh browser profile, Start fresh, blocked storage, the start screen, and Start fresh or a restore during a Check. | A restore on a second Chromebook. |
 | INT-07 | The request guard in every Playwright test. `e2e/network.spec.js`: the headers, caching, and the `.wasm` type. | |
 | INT-08 | The console guard in every Playwright test. | A full run on a school Chromebook with the console open. The playtest. |
-| INT-09 | `e2e/access.spec.js`: keyboard-only Checkpoint 1, Ctrl+Enter, dialog focus, axe AA contrast on 15 screens and dialogs in both modes, 683 by 384 with one column, the theme, and the match with mockup A. | A look at 200% zoom on a Chromebook. |
+| INT-09 | `e2e/access.spec.js`: keyboard-only Checkpoint 1, from the start screen through filling in the starter, Ctrl+Enter, dialog focus, axe AA contrast on 17 screens and dialogs in both modes (a passing Check with its center line and a free Check among them), 683 by 384 with one column and the step row as a grid, the theme, and the match with mockup A, including the eight stops on one row at 1366 by 768. | A look at 200% zoom on a Chromebook. |
 
-Also: `e2e/lessons.spec.js` covers R-08 and R-09, `tests/content/test_unit3_only.py` covers R-39, including what each checkpoint may use, and `e2e/dev.spec.js` checks that `npm run dev` reaches the start screen with Python ready.
+Also: `e2e/lessons.spec.js` covers R-08 and R-09, `tests/content/test_unit3_only.py` covers R-39, including what each checkpoint and lesson example may use, and `e2e/dev.spec.js` checks that `npm run dev` reaches the start screen with Python ready.
 
 **Playtest notes** go in `docs/playtests/YYYY-MM-DD-chapter-1.md`. Each lists the date, grade levels, number of scholars, minutes to finish (fastest and slowest), where scholars got stuck, quotes with no names, and the changes made.
 

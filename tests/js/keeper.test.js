@@ -1,7 +1,7 @@
 // INT-04 and INT-02: Keeper turns an error result into its line from text/keeper.json.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { keeperMessage } from "../../game/js/keeper.js";
+import { keeperAfterCheck, keeperMessage } from "../../game/js/keeper.js";
 
 const keeper = JSON.parse(readFileSync("game/text/keeper.json", "utf8"));
 
@@ -9,9 +9,16 @@ const ERRORS = {
   "eof-try": { rule: "eof-try", line: 2, detail: {}, text: "EOFError: EOF when reading a line" },
   "eof-check": { rule: "eof-check", line: 2, detail: { count: 2 }, text: "EOFError: EOF when reading a line" },
   indent: { rule: "indent", line: 1, detail: {}, text: "IndentationError: unexpected indent" },
+  curly: { rule: "curly", line: 1, detail: {}, text: "SyntaxError: invalid character '“' (U+201C)" },
   quote: { rule: "quote", line: 3, detail: {}, text: "SyntaxError: unterminated string literal (detected at line 3)" },
   paren: { rule: "paren", line: 2, detail: {}, text: "SyntaxError: '(' was never closed" },
   syntax: { rule: "syntax", line: 2, detail: {}, text: "SyntaxError: invalid syntax. Perhaps you forgot a comma?" },
+  capital: {
+    rule: "capital",
+    line: 1,
+    detail: { name: "Print", fix: "print" },
+    text: "NameError: name 'Print' is not defined. Did you mean: 'print'?",
+  },
   name: {
     rule: "name",
     line: 2,
@@ -40,6 +47,7 @@ const ERRORS = {
   zero: { rule: "zero", line: 2, detail: {}, text: "ZeroDivisionError: division by zero" },
   "too-much": { rule: "too-much", line: 2, detail: {}, text: null },
   timeout: { rule: "timeout", line: null, detail: {}, text: null },
+  "no-input": { rule: "no-input", line: null, detail: {}, text: null },
   "debug-first": {
     rule: "debug-first",
     line: 2,
@@ -102,5 +110,67 @@ describe("keeperMessage", () => {
     const message = keeperMessage(ERRORS.timeout, keeper);
     expect(message.text).toContain("about 5 seconds");
     expect(message.raw).toBeNull();
+  });
+
+  it("names the built-in and its lowercase form in the capital line (CP-5)", () => {
+    const message = keeperMessage(ERRORS.capital, keeper);
+    expect(message.text).toContain("Python doesn't know Print on line 1.");
+    expect(message.text).toContain("Print and print are different names. Use print, all in lowercase.");
+    expect(message.line).toBe(1);
+  });
+
+  it("asks for straight quotes in the curly line (CP-5)", () => {
+    const message = keeperMessage(ERRORS.curly, keeper);
+    expect(message.text).toContain("Line 1 has a curly quote");
+    expect(message.text).toContain("straight quotes");
+  });
+
+  it("points to input() in the no-input line, with no line number or raw error (CP-4)", () => {
+    const message = keeperMessage(ERRORS["no-input"], keeper);
+    expect(message.text).toContain("never calls `input()`");
+    expect(message.line).toBeNull();
+    expect(message.raw).toBeNull();
+    expect(message.steps).toEqual([]);
+  });
+});
+
+describe("keeperAfterCheck: what Keeper shows after a Check (R-44)", () => {
+  const set = (extra = {}) => ({
+    answers: ["Sam Lee"],
+    expected: ["Crew member: Sam Lee", "Status: ready"],
+    got: ["Crew member: Jordan", "Status: ready"],
+    transcript: [{ out: "Crew member: Jordan" }, { out: "Status: ready" }],
+    error: null,
+    passed: false,
+    missing: "Crew member: Sam Lee",
+    near: null,
+    no_input: false,
+    ...extra,
+  });
+  const passedSet = () => set({ answers: ["Jordan"], passed: true, missing: null });
+
+  it("gives the no-input line for a set with no_input", () => {
+    const shown = keeperAfterCheck({ passed: false, sets: [passedSet(), set({ no_input: true })] });
+    expect(shown.rule).toBe("no-input");
+    expect(keeperMessage(shown, keeper).text).toContain("can't read the answers");
+  });
+
+  it("gives the set's error when there is one", () => {
+    const error = { ...ERRORS.name, line: 1 };
+    const shown = keeperAfterCheck({ passed: false, sets: [set({ error, got: [], missing: null })] });
+    expect(shown).toEqual(error);
+  });
+
+  it("gives the Check's own error, such as a timeout", () => {
+    const shown = keeperAfterCheck({ passed: false, timedOut: true, error: ERRORS.timeout, sets: [] });
+    expect(shown).toEqual(ERRORS.timeout);
+  });
+
+  it("gives nothing for a set that read its answers and didn't match", () => {
+    expect(keeperAfterCheck({ passed: false, sets: [passedSet(), set()] })).toBeNull();
+  });
+
+  it("gives nothing for a passing Check", () => {
+    expect(keeperAfterCheck({ passed: true, sets: [passedSet(), passedSet(), passedSet()] })).toBeNull();
   });
 });

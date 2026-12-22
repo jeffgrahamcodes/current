@@ -1,6 +1,6 @@
 """Chapter files: shape, answer sets, reference solutions, and examples.
 
-Serves INT-03. Requirements R-08, R-12, R-14, R-19, R-20, R-23, and spec 5.1.
+Serves INT-03. Requirements R-08, R-12, R-14, R-19, R-20, R-23, R-42, R-43, and spec 5.1.
 """
 
 import json
@@ -23,6 +23,15 @@ def lessons(chapter):
 
 def is_text_list(value):
     return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
+def chapter_1(chapters):
+    return next(chapter for chapter in chapters if chapter["id"] == "ch1")
+
+
+def lines_of_code(lines):
+    """Lines that aren't blank and aren't notes."""
+    return len([line for line in lines if line.strip() and not line.lstrip().startswith("#")])
 
 
 # Shape (spec 5.1).
@@ -160,3 +169,63 @@ def test_each_checkpoint_has_3_hints_and_a_worked_solution(chapters):
 def test_each_chapter_has_2_journal_prompts(chapters):
     for chapter in chapters:
         assert len(chapter["journal"]) == 2, chapter["id"]
+
+
+# Step order (spec 7): lessons and checkpoints take turns.
+
+
+def test_chapter_1_steps_run_in_the_order_in_spec_7(chapters):
+    steps = [step["id"] for step in chapter_1(chapters)["steps"]]
+    assert steps == ["l1", "l2", "c1", "l4", "c2", "l3", "c3"]
+
+
+# Story lines (R-42).
+
+
+def test_each_checkpoint_has_story_lines_for_opening_and_passing(chapters):
+    for chapter in chapters:
+        for step in checkpoints(chapter):
+            assert is_text_list(step["story"]) and step["story"], step["id"]
+            assert is_text_list(step["story_passed"]) and step["story_passed"], step["id"]
+            assert all(text.strip() for text in step["story"] + step["story_passed"]), step["id"]
+
+
+# Starters (R-43).
+
+
+def test_each_starter_has_the_first_sets_answers(chapters):
+    for chapter in chapters:
+        for step in checkpoints(chapter):
+            assert step["starter"]["answers"] == step["sets"][0]["answers"], step["id"]
+
+
+def test_each_starter_runs_with_its_answers_and_no_error(chapters):
+    for chapter in chapters:
+        for step in checkpoints(chapter):
+            result = json.loads(
+                checker.run_student(code_of(step["starter"]["code"]), json.dumps(step["starter"]["answers"]))
+            )
+            assert result["error"] is None, (step["id"], result["error"])
+
+
+def test_no_starter_passes_a_check_as_it_is(chapters):
+    for chapter in chapters:
+        for step in checkpoints(chapter):
+            result = json.loads(checker.check_student(code_of(step["starter"]["code"]), json.dumps(step["sets"])))
+            assert not result["passed"], step["id"]
+
+
+def test_starters_fade_and_the_last_is_empty(chapters):
+    for chapter in chapters:
+        starters = [step["starter"]["code"] for step in checkpoints(chapter)]
+        counts = [lines_of_code(code) for code in starters]
+        assert counts == sorted(counts, reverse=True), (chapter["id"], counts)
+        assert starters[-1] == [], chapter["id"]
+
+
+def test_chapter_1_starters_go_from_notes_and_code_to_notes_only_to_nothing(chapters):
+    c1, c2, c3 = [step["starter"]["code"] for step in checkpoints(chapter_1(chapters))]
+    assert lines_of_code(c1) >= 1
+    assert len(c1) > lines_of_code(c1)
+    assert c2 and lines_of_code(c2) == 0
+    assert c3 == []

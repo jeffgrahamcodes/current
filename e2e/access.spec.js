@@ -2,7 +2,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures.js";
 import {
+  C1_STARTER,
   SOLUTIONS,
+  STORY_PASSED,
   chapterState,
   editor,
   answersBox,
@@ -11,7 +13,9 @@ import {
   readSaved,
   resultBox,
   seed,
+  stepRow,
   waitForPython,
+  writeCode,
 } from "./helpers.js";
 
 // What has focus now, and whether it shows a focus ring. The editor's ring is drawn
@@ -57,19 +61,34 @@ test("checkpoint 1, from the start screen to a passing Check, with the keyboard 
   await page.goto("/");
   await pressOn(page, page.getByRole("button", { name: "Start" }));
   await waitForPython(page);
-  for (const heading of ["Lesson 2: Ask with input", "Lesson 3: Text and numbers", "Checkpoint 1: Sign the crew in"]) {
+  for (const heading of ["Lesson 2: Ask with input", "Checkpoint 1: Sign the crew in"]) {
     await pressOn(page, page.getByRole("button", { name: "Next", exact: true }));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   }
 
+  // The editor starts with the starter (CP-3). Fill in its two blank lines, starting from the last.
   await tabTo(page, editor(page));
+  await expect(editor(page)).toHaveValue(C1_STARTER);
+  for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowDown");
   // Tab indents, and Shift+Tab takes the indent away.
   await page.keyboard.press("Tab");
-  await expect(editor(page)).toHaveValue("    ");
+  await expect(editor(page)).toHaveValue(C1_STARTER + "    ");
   await page.keyboard.press("Shift+Tab");
-  await expect(editor(page)).toHaveValue("");
-  await page.keyboard.type(SOLUTIONS.c1.join("\n"));
-  await expect(editor(page)).toHaveValue(SOLUTIONS.c1.join("\n"));
+  await expect(editor(page)).toHaveValue(C1_STARTER);
+  await page.keyboard.type('print("Status: ready")');
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.type('print("Crew member:", name)');
+  await expect(editor(page)).toHaveValue(
+    [
+      "# Ask for the name and save it.",
+      'name = input("Name: ")',
+      "# Print the crew member line.",
+      'print("Crew member:", name)',
+      "# Print the status line.",
+      'print("Status: ready")',
+    ].join("\n"),
+  );
 
   // Esc, then Tab, leaves the editor for the Answers box.
   await page.keyboard.press("Escape");
@@ -78,13 +97,14 @@ test("checkpoint 1, from the start screen to a passing Check, with the keyboard 
 
   await pressOn(page, page.getByRole("button", { name: "Check", exact: true }));
   await expect(resultBox(page).getByRole("heading", { name: "Check passed" })).toBeVisible();
+  await expect(resultBox(page)).toContainText(STORY_PASSED.c1);
   await expect(resultBox(page)).toContainText("You earned 10 Pioneer Points.");
 });
 
 test("Ctrl+Enter runs Try and never Check (spec 6.5)", async ({ page }) => {
   await openCheckpoint(page, 1);
-  await editor(page).click();
-  await page.keyboard.type(SOLUTIONS.c1.join("\n"));
+  await writeCode(page, SOLUTIONS.c1);
+  await editor(page).focus();
   await page.keyboard.press("Control+Enter");
   await expect(page.getByRole("log", { name: "Output" })).toHaveText(
     "Name: Jordan\nCrew member: Jordan\nStatus: ready",
@@ -160,6 +180,17 @@ const SCREENS = {
     await editor(page).fill('name = input("Name: ")\nprint("Crew member:" + name)\nprint("Status: ready")');
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(resultBox(page).locator(".near")).toBeVisible();
+  },
+  "a passing Check with its center line": async (page) => {
+    await openCheckpoint(page, 1);
+    await writeCode(page, SOLUTIONS.c1);
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await expect(resultBox(page)).toContainText(STORY_PASSED.c1);
+  },
+  "a free Check": async (page) => {
+    await openCheckpoint(page, 1);
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await expect(resultBox(page).getByRole("heading", { name: "Nothing to check yet" })).toBeVisible();
   },
   "a checkpoint with the worked solution open": async (page) => {
     await seed(
@@ -287,6 +318,15 @@ test.describe("200% zoom on a 1366 by 768 screen (R-35)", () => {
     expect(Math.abs(task.x - work.x)).toBeLessThan(2);
   });
 
+  test("the eight-stop step row wraps into a grid with no sideways scrolling (spec 6.1)", async ({ page }) => {
+    await openCheckpoint(page, 2);
+    const stops = stepRow(page).getByRole("listitem");
+    await expect(stops).toHaveCount(8);
+    await expectOneColumnNoSidewaysScroll(page);
+    const tops = await stops.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBeGreaterThan(1);
+  });
+
   test("the journal and a dialog", async ({ page }) => {
     await seed(page, chapterState({ checkpoints: { c1: passed(10), c2: passed(7), c3: passed(5) } }));
     await page.getByRole("button", { name: "Keep going" }).click();
@@ -297,6 +337,27 @@ test.describe("200% zoom on a 1366 by 768 screen (R-35)", () => {
 });
 
 test.describe("the checkpoint screen matches mockup A (spec 6.1)", () => {
+  test.describe("at 1366 by 768", () => {
+    test.use({ viewport: { width: 1366, height: 768 } });
+
+    test("the eight stops fit on one row with no sideways scrolling", async ({ page }) => {
+      await openCheckpoint(page, 2);
+      const row = stepRow(page);
+      const stops = row.getByRole("listitem");
+      await expect(stops).toHaveCount(8);
+      await expect(stops.filter({ hasText: "Checkpoint 1" })).toContainText("Earned, 10 points");
+      const overflow = await row.evaluate((nav) => ({
+        row: nav.scrollWidth - nav.clientWidth,
+        page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }));
+      expect(overflow).toEqual({ row: 0, page: 0 });
+      const tops = await stops.evaluateAll((items) =>
+        items.map((item) => Math.round(item.getBoundingClientRect().top)),
+      );
+      expect(new Set(tops).size).toBe(1);
+    });
+  });
+
   async function answerRows(page) {
     return answersBox(page).evaluate((box) => ({
       rows: box.rows,

@@ -7,9 +7,11 @@
       "other": "Your code asked for more answers than this Check gives. This task reads {count} answers. Count your `input()` calls."
     },
     "indent": "Line {line} starts with a space. Spaces at the start of a line mean something in Python. Delete them for now.",
+    "curly": "Line {line} has a curly quote, which often comes from text pasted from a document. Python only reads straight quotes. Delete the quotes on that line and type them again in the editor.",
     "quote": "Line {line} has a quote that never closes. Text needs a quote at the start and at the end.",
     "paren": "Line {line} has a parenthesis without a partner. Every `(` needs a `)` to close it.",
     "syntax": "Python can't read line {line}. Look there, and on the line above, for a missing quote, parenthesis, or comma.",
+    "capital": "Python doesn't know {name} on line {line}. Capitals matter in Python, so {name} and {fix} are different names. Use {fix}, all in lowercase.",
     "name": "Python doesn't know the name {name} on line {line}. Check the spelling against the line where you made it. If {name} is meant to be text, put quotes around it.",
     "text-math": "Line {line} does math with text. `input()` always gives text. Use `int()` to turn it into a number first.",
     "mix": "Line {line} mixes text and a number. Use `str()` to turn a number into text, or `int()` to turn text into a number.",
@@ -17,7 +19,8 @@
     "int-text": "On line {line}, `int()` got {value}. `int()` can only turn whole-number text, like \"15\", into a number. Check which answer this line reads.",
     "zero": "Line {line} divides by zero. Python can't do that. Check which answer this line uses, and try a different number.",
     "too-much": "Your code printed a lot of text, so I stopped it. Look for a `print()` that runs over and over.",
-    "debug-first": "Here is Python's message. Try Debug First:"
+    "debug-first": "Here is Python's message. Try Debug First:",
+    "no-input": "Your code never calls `input()`, so it can't read the answers. This Check gives your code different answers each time. Use `input()` to read each answer and save it in a variable."
   },
   "debug_first_steps": [
     "Read the last line of the error.",

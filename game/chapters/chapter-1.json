@@ -31,30 +31,27 @@
       "try_this": "Change the answer in the Answers box. Run it again."
     },
     {
-      "id": "l3",
-      "kind": "lesson",
-      "title": "Text and numbers",
-      "body": ["`int()` turns text into a number. `str()` turns a number into text.", "Math works on numbers."],
-      "example": {
-        "code": [
-          "rooms = int(input(\"How many rooms? \"))",
-          "lights = rooms * 4",
-          "print(\"Lights to check: \" + str(lights))"
-        ],
-        "answers": ["3"]
-      },
-      "try_this": "Take out `str(` and its `)`. Run it, and read what Keeper says. Then put it back."
-    },
-    {
       "id": "c1",
       "kind": "checkpoint",
       "title": "Sign the crew in",
+      "story": [
+        "The crew is waiting at the front door of the tech center. Before anyone goes in, each person signs in on the old laptop."
+      ],
+      "story_passed": ["Everyone is signed in. The front door unlocks, and the crew steps inside with flashlights."],
       "task": [
         "Ask for a crew member's name. Print `Crew member:` and the name. Then print `Status: ready`.",
+        "Lines that start with `#` are notes for you. Python skips them.",
         "Your lines should look like the example run."
       ],
       "starter": {
-        "code": [],
+        "code": [
+          "# Ask for the name and save it.",
+          "name = input(\"Name: \")",
+          "# Print the crew member line.",
+          "",
+          "# Print the status line.",
+          ""
+        ],
         "answers": ["Jordan"]
       },
       "example_run": [
@@ -84,7 +81,7 @@
         }
       ],
       "hints": [
-        "Start by asking for the name with `input()`. Save the answer in a variable, like `name`.",
+        "Line 2 already asks for the name and saves it in `name`. Use `name` in your first `print()` line.",
         "Your code needs two `print()` lines. The first one shows the name. The second one always shows `Status: ready`.",
         "A comma in `print()` puts one space between the parts. So `print(\"Crew member:\", name)` shows `Crew member: Jordan`."
       ],
@@ -97,15 +94,33 @@
       }
     },
     {
+      "id": "l4",
+      "kind": "lesson",
+      "title": "Join text with +",
+      "body": [
+        "`+` joins pieces of text into one piece. It adds no spaces.",
+        "Put the spaces you want inside the quotes."
+      ],
+      "example": {
+        "code": ["room = input(\"Which room? \")", "print(\"The \" + room + \" is dark.\")"],
+        "answers": ["computer lab"]
+      },
+      "try_this": "In line 2, delete the space after `The`. Run it, and look at the output. Then put the space back."
+    },
+    {
       "id": "c2",
       "kind": "checkpoint",
       "title": "Post the jobs",
+      "story": [
+        "The center is dark, and there is a lot to fix. The crew needs a job list, so each person knows where to start."
+      ],
+      "story_passed": ["The job list is up on the laptop screen. The crew splits up, and the wiring work begins."],
       "task": [
         "Ask for a name, then a job. Print one line, like `Jordan is on wiring.`",
         "Your lines should look like the example run."
       ],
       "starter": {
-        "code": [],
+        "code": ["# Ask for a name.", "# Ask for a job.", "# Print one line with the name and the job."],
         "answers": ["Jordan", "wiring"]
       },
       "example_run": [
@@ -149,9 +164,30 @@
       }
     },
     {
+      "id": "l3",
+      "kind": "lesson",
+      "title": "Text and numbers",
+      "body": ["`int()` turns text into a number. `str()` turns a number into text.", "Math works on numbers."],
+      "example": {
+        "code": [
+          "rooms = int(input(\"How many rooms? \"))",
+          "lights = rooms * 4",
+          "print(\"Lights to check: \" + str(lights))"
+        ],
+        "answers": ["3"]
+      },
+      "try_this": "Take out `str(` and its `)`. Run it, and read what Keeper says. Then put it back."
+    },
+    {
       "id": "c3",
       "kind": "checkpoint",
       "title": "Count the power",
+      "story": [
+        "The crew found a box of batteries for the room lights. Before they hand them out, they need to know how many."
+      ],
+      "story_passed": [
+        "The lights come on, room by room. The crew opens the doors, and the people waiting outside come in."
+      ],
       "task": [
         "Ask how many rooms there are. Then ask how many lights are in each room. Print the lights to check.",
         "Each light needs 2 batteries. Print the batteries needed too. Your lines should look like the example run."

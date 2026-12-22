@@ -14,6 +14,35 @@
     "line": 2
   },
   {
+    "id": "curly-both",
+    "rule": "curly",
+    "code": ["print(“Hi”)"],
+    "answers": [],
+    "line": 1,
+    "text": "SyntaxError: invalid character '“' (U+201C)"
+  },
+  {
+    "id": "curly-one",
+    "rule": "curly",
+    "code": ["print(\"Hi”)"],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "curly-single",
+    "rule": "curly",
+    "code": ["print(‘Hi’)"],
+    "answers": [],
+    "line": 1
+  },
+  {
+    "id": "curly-second-line",
+    "rule": "curly",
+    "code": ["name = input(\"Name: \")", "print(“Crew member:”, name)"],
+    "answers": ["Jordan"],
+    "line": 2
+  },
+  {
     "id": "quote-one-line",
     "rule": "quote",
     "code": ["print(\"The doors are open.)"],
@@ -49,6 +78,28 @@
     "line": 2
   },
   {
+    "id": "capital-print",
+    "rule": "capital",
+    "code": ["Print(\"hi\")"],
+    "answers": [],
+    "line": 1,
+    "detail": {
+      "name": "Print",
+      "fix": "print"
+    }
+  },
+  {
+    "id": "capital-input",
+    "rule": "capital",
+    "code": ["name = Input(\"Name: \")"],
+    "answers": ["Jordan"],
+    "line": 1,
+    "detail": {
+      "name": "Input",
+      "fix": "input"
+    }
+  },
+  {
     "id": "name-typo",
     "rule": "name",
     "code": ["name = input(\"Name: \")", "print(\"Crew member:\", nme)"],
@@ -67,6 +118,16 @@
     "line": 1,
     "detail": {
       "name": "Jordan"
+    }
+  },
+  {
+    "id": "name-own-variable-capital",
+    "rule": "name",
+    "code": ["name = input(\"Name: \")", "print(\"Crew member:\", Name)"],
+    "answers": ["Jordan"],
+    "line": 2,
+    "detail": {
+      "name": "Name"
     }
   },
   {

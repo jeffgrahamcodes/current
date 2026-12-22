@@ -2,7 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { fnv1a } from "../../game/js/hash.js";
 import { decodeSaveCode, encodeSaveCode } from "../../game/js/savecode.js";
-import { FINISHED_STATE } from "./fixtures.js";
+import {
+  FINISHED_STATE,
+  OLD_FINISHED_SAVE_CODE,
+  OLD_FINISHED_STATE,
+  OLD_IN_PROGRESS_SAVE_CODE,
+  OLD_IN_PROGRESS_STATE,
+} from "./fixtures.js";
 
 const WITHOUT_THEME = { ...FINISHED_STATE };
 delete WITHOUT_THEME.theme;
@@ -49,6 +55,39 @@ describe("round trip (R-26)", () => {
   it("an empty start state round trips", () => {
     const state = { format: 1, chapters: {} };
     expect(decodeSaveCode(encodeSaveCode(state)).state).toEqual(state);
+  });
+});
+
+describe("save codes from the three-lesson Chapter 1 (R-45)", () => {
+  const cases = [
+    ["in progress", OLD_IN_PROGRESS_SAVE_CODE, OLD_IN_PROGRESS_STATE],
+    ["finished", OLD_FINISHED_SAVE_CODE, OLD_FINISHED_STATE],
+  ];
+
+  for (const [name, code, old] of cases) {
+    it(`decodes ${name} progress with its code, answers, points, records, lessons, and journal`, () => {
+      const decoded = decodeSaveCode(code);
+      expect(decoded.ok).toBe(true);
+      const withoutTheme = { ...old };
+      delete withoutTheme.theme;
+      expect(decoded.state).toEqual(withoutTheme);
+    });
+
+    it(`gives the same ${name} code when encoded today`, () => {
+      expect(encodeSaveCode(old)).toBe(code);
+    });
+  }
+
+  it("keeps the in-progress code and records as they were", () => {
+    const ch1 = decodeSaveCode(OLD_IN_PROGRESS_SAVE_CODE).state.chapters.ch1;
+    expect(ch1.lessonsDone).toEqual(["l1", "l2", "l3"]);
+    expect(ch1.editors.c2).toEqual({
+      code: 'name = input("Name: ")\njob = input("Job: ")\nprint(name, "is on", job, ".")',
+      answers: "Jordan\nwiring",
+    });
+    expect(ch1.checkpoints.c1).toMatchObject({ passed: true, points: 10 });
+    expect(ch1.checkpoints.c2).toMatchObject({ passed: false, failedChecks: 1, lastFailedHash: "9be7eb04" });
+    expect(ch1.journal.j1).toBe("I read the error and added the missing quote.");
   });
 });
 

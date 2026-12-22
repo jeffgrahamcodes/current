@@ -4,7 +4,9 @@ Serves INT-04. Requirements R-16, R-18, R-37, and R-38. Checks every scholar-fac
 string in the chapter files, text/keeper.json, and text/ui.json.
 """
 
+import io
 import re
+import tokenize
 from pathlib import Path
 
 import checker
@@ -20,8 +22,26 @@ CODE_SPAN = re.compile(r"`[^`]*`")
 PLACEHOLDER = re.compile(r"\{\w+\}")
 
 
+def code_notes(lines):
+    """The text of each # note in code, with its line index."""
+    source = "\n".join(lines) + "\n"
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        if token.type == tokenize.COMMENT:
+            yield token.start[0] - 1, token.string.lstrip("#").strip()
+
+
+def step_code(step):
+    """Each piece of code scholars read in a step: the example, the starter, and the solution."""
+    for key in ("example", "starter", "solution"):
+        if key in step:
+            yield key, step[key]["code"]
+
+
 def chapter_strings(chapter):
-    """Every scholar-facing string in a chapter file, with where it came from. Code is left out."""
+    """Every scholar-facing string in a chapter file, with where it came from.
+
+    Code is left out, except the # notes in it, which scholars read too.
+    """
     yield "title", chapter["title"]
     yield "unit", chapter["unit"]
     for i, text in enumerate(chapter["intro"]):
@@ -29,13 +49,16 @@ def chapter_strings(chapter):
     for step in chapter["steps"]:
         sid = step["id"]
         yield f"{sid}.title", step["title"]
-        for key in ("body", "task", "hints"):
+        for key in ("story", "body", "task", "hints", "story_passed"):
             for i, text in enumerate(step.get(key, [])):
                 yield f"{sid}.{key}[{i}]", text
         if "try_this" in step:
             yield f"{sid}.try_this", step["try_this"]
         for i, text in enumerate(step.get("solution", {}).get("notes", [])):
             yield f"{sid}.solution.notes[{i}]", text
+        for key, code in step_code(step):
+            for i, note in code_notes(code):
+                yield f"{sid}.{key}.code[{i}]", note
     for entry in chapter["journal"]:
         yield f"journal.{entry['id']}", entry["prompt"]
     for i, text in enumerate(chapter["outro"]):
@@ -66,6 +89,19 @@ def all_strings(chapters, keeper, ui):
     found += list(keeper_strings(keeper))
     found += list(ui_strings(ui))
     return found
+
+
+def test_story_lines_and_code_notes_are_checked(chapters):
+    ch1 = next(chapter for chapter in chapters if chapter["id"] == "ch1")
+    places = dict(chapter_strings(ch1))
+    assert {"c1.story[0]", "c1.story_passed[0]", "c3.story[0]", "c3.story_passed[0]"} <= set(places)
+    assert places["c1.starter.code[0]"] == "Ask for the name and save it."
+    assert places["c2.starter.code[2]"] == "Print one line with the name and the job."
+
+
+def test_code_notes_finds_notes_after_code_and_skips_hashes_in_text():
+    notes = list(code_notes(["# One.", 'print("#2")  # Two.', "", "    # Three."]))
+    assert notes == [(0, "One."), (1, "Two."), (3, "Three.")]
 
 
 def without_code(text):

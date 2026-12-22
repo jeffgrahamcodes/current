@@ -1,6 +1,8 @@
 // INT-06: saving to localStorage, the memory fallback, and Start fresh (spec 5.4).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isValidState } from "../../game/js/savecode.js";
 import { STORAGE_KEY, WRITE_DELAY_MS, createStore } from "../../game/js/storage.js";
+import { OLD_FINISHED_STATE, OLD_IN_PROGRESS_STATE } from "./fixtures.js";
 
 class FakeStorage {
   constructor(entries = {}) {
@@ -73,6 +75,20 @@ describe("saving and loading (R-24)", () => {
     expect(store.load()).toBeNull();
     expect(store.blocked).toBe(false);
   });
+});
+
+describe("progress saved by the three-lesson Chapter 1 (R-45)", () => {
+  for (const [name, old] of [
+    ["in progress", OLD_IN_PROGRESS_STATE],
+    ["finished", OLD_FINISHED_STATE],
+  ]) {
+    it(`loads ${name} progress unchanged, with a shape the game accepts`, () => {
+      const storage = new FakeStorage({ [STORAGE_KEY]: JSON.stringify(old) });
+      const loaded = createStore({ getStorage: () => storage }).load();
+      expect(loaded).toEqual(old);
+      expect(isValidState(loaded)).toBe(true);
+    });
+  }
 });
 
 describe("blocked storage falls back to memory (R-28)", () => {

@@ -1,4 +1,5 @@
 // Saving and sharing progress (INT-06).
+import { OLD_IN_PROGRESS_STATE } from "../tests/js/fixtures.js";
 import { expect, test } from "./fixtures.js";
 import {
   SOLUTIONS,
@@ -37,7 +38,10 @@ test("after a refresh, code, answers, lesson progress, checkpoint records, point
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(pointsChip(page)).toHaveText("Pioneer Points 7");
 
+  // Lessons and checkpoints take turns, so Lesson 3 comes before Checkpoint 2 (CP-2).
   await page.getByRole("button", { name: "Go to the next step" }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Checkpoint 2: Post the jobs");
   await writeCode(page, ['name = input("Name: ")', "# still working"]);
   await answersBox(page).fill("Sam\nthe radio");
   await page.getByRole("button", { name: "More" }).click();
@@ -236,6 +240,34 @@ test("with storage blocked, the game runs and shows the note (R-28)", async ({ p
   await expect(page.getByRole("log", { name: "Output" })).toHaveText("The crew is at the tech center");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(stepRow(page).getByRole("listitem").filter({ hasText: "Lesson 1" })).toContainText("Done");
+});
+
+test("progress saved by the three-lesson Chapter 1 opens on the new Lesson 3, with its code and points back (R-45)", async ({
+  page,
+}) => {
+  const old = OLD_IN_PROGRESS_STATE.chapters.ch1;
+  await seed(page, old, OLD_IN_PROGRESS_STATE.theme);
+  await expect(
+    page.getByText("This Chromebook has saved progress: Chapter 1, 1 of 3 checkpoints, 10 Pioneer Points."),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Keep going" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lesson 3: Join text with +");
+  await expect(pointsChip(page)).toHaveText("Pioneer Points 10");
+  const row = stepRow(page);
+  await expect(row.getByRole("listitem").filter({ hasText: "Checkpoint 1" })).toContainText("Earned, 10 points");
+  await expect(row.getByRole("listitem").filter({ hasText: "Checkpoint 2" })).toContainText("Locked");
+  await expect(row.getByRole("listitem").filter({ hasText: "Lesson 4" })).toContainText("Done");
+
+  await row.getByRole("button", { name: /Checkpoint 1/ }).click();
+  await expect(editor(page)).toHaveValue(old.editors.c1.code);
+  await expect(answersBox(page)).toHaveValue(old.editors.c1.answers);
+
+  // Once the new lesson is done, Checkpoint 2 opens with the code the scholar left there.
+  await row.getByRole("button", { name: /Lesson 3/ }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Checkpoint 2: Post the jobs");
+  await expect(editor(page)).toHaveValue(old.editors.c2.code);
+  await expect(page.getByRole("button", { name: "Show a hint (1 of 3)" })).toBeVisible();
 });
 
 test("every visit opens on the start screen, which shows what's saved but never journal text (R-29)", async ({
